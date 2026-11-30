@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /ort/
+
+Sitemap: https://ai-tools.mhkarami97.ir/sitemap.xml
