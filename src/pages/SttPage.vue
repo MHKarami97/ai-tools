@@ -292,19 +292,9 @@ onBeforeUnmount(() => {
     <header>
       <h1 class="text-2xl font-bold">تبدیل ویس به متن فارسی</h1>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        ویس یا فایل صوتی خود را به متن قابل ویرایش تبدیل کنید. همه پردازش‌ها داخل مرورگر و آفلاین انجام می‌شود و مدل فقط بار اول دانلود می‌شود.
+        ویس یا فایل صوتی خود را به متن قابل ویرایش تبدیل کنید. همه پردازش‌ها داخل سیستم و آفلاین انجام می‌شود و مدل فقط بار اول دانلود می‌شود.
       </p>
     </header>
-
-    <div class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-      <h2 class="font-semibold">مدل</h2>
-      <p class="text-sm text-slate-600 dark:text-slate-400">
-        مدل <span dir="ltr">Whisper Large v3 Turbo Persian</span> (نسخه ONNX برای مرورگر). حجم دانلود مدل حدود ۵۶۰ تا ۷۶۰ مگابایت با WebGPU و حدود ۱ گیگابایت با WASM است و در حافظه مرورگر کش می‌شود.
-      </p>
-      <p class="text-xs text-slate-500 dark:text-slate-400">
-        اجرای این مدل به حافظه و پردازش قابل توجهی نیاز دارد. اگر WebGPU در دسترس نباشد یا کار نکند، به‌صورت خودکار با WASM اجرا می‌شود.
-      </p>
-    </div>
 
     <div class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
       <h2 class="font-semibold">فایل صوتی</h2>
