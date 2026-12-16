@@ -3,6 +3,7 @@ import type { HistoryKind, HistoryStage } from './historyStore'
 export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   splitter: 'جداسازی صدا',
   tts: 'تبدیل متن به گفتار',
+  stt: 'تبدیل ویس به متن',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -10,4 +11,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   lyrics: 'متن آهنگ آماده است',
   video: 'ویدئو ساخته شد',
   synthesized: 'گفتار ساخته شد',
+  transcribed: 'متن گفتار آماده است',
 }

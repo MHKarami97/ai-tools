@@ -67,5 +67,13 @@ const quickActions = features.filter(
         <p class="text-sm text-slate-600 dark:text-slate-400">درباره ما</p>
       </RouterLink>
     </div>
+    <p
+      role="note"
+      class="mt-8 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+    >
+      هشدار: همه پردازش‌ها به‌صورت محلی روی دستگاه شما انجام می‌شود؛ روی
+      دستگاه‌ها و موبایل‌های ضعیف ممکن است کند باشد، اجرا نشود یا باعث هنگ
+      دستگاه شود.
+    </p>
   </section>
 </template>

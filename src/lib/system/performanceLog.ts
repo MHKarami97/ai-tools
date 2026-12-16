@@ -1,4 +1,4 @@
-export type ToolId = 'splitter' | 'tts'
+export type ToolId = 'splitter' | 'tts' | 'stt'
 
 interface Sample {
   readonly mediaSeconds: number

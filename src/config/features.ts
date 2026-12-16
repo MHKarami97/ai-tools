@@ -28,6 +28,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/TtsPage.vue'),
   },
   {
+    path: '/stt',
+    name: 'stt',
+    label: 'تبدیل ویس به متن',
+    description: 'تبدیل ویس و فایل صوتی به متن فارسی با Whisper، کاملاً در مرورگر',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/SttPage.vue'),
+  },
+  {
     path: '/splitter',
     name: 'splitter',
     label: 'جداسازی صدا',

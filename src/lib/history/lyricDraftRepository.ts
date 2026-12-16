@@ -13,6 +13,7 @@ export type LyricAssetSlot = 'background' | 'font'
 const STAGE_RANK: Readonly<Record<HistoryStage, number>> = {
   separated: 0,
   synthesized: 0,
+  transcribed: 0,
   lyrics: 1,
   video: 2,
 }

@@ -12,6 +12,13 @@
 - امکان سنتز مستقیم از فونم لاتین.
 - کل استنتاج در یک Web Worker انجام می‌شود تا رابط کاربری قفل نشود.
 
+### تبدیل ویس به متن فارسی (STT)
+- تبدیل ویس و فایل صوتی به متن فارسی با مدل `Whisper Large v3 Turbo Persian` (نسخه ONNX مرورگری `mehrshadjavid/whisper-large-v3-turbo-persian-ONNX`، ساخته‌شده از مدل `givia/whisper-large-v3-turbo-persian`).
+- اجرای مدل با WebGPU (نسخه‌های q4f16/q4) و در صورت نبودن یا خطا، به‌صورت خودکار با WASM (نسخه q8).
+- ورودی MP3، WAV، M4A، OGG و FLAC؛ پردازش فایل‌های طولانی در پنجره‌های ۳۰ ثانیه‌ای با هم‌پوشانی.
+- خروجی متن قابل ویرایش، کپی و دانلود TXT، با نوار پیشرفت، امکان لغو و ذخیره در تاریخچه.
+- مدل فقط بار اول از Hugging Face دانلود و در کش مرورگر نگهداری می‌شود.
+
 ### جداکننده صدا (Voice Splitter)
 - جداسازی صدای خواننده از موسیقی با مدل htdemucs و کتابخانه `demucs-web` (روی `onnxruntime-web`).
 - اجرای مدل با WebGPU و در صورت نبودن، WASM.
@@ -40,13 +47,14 @@ src/
   config/       تنظیمات برنامه
   lib/
     tts/        موتور TTS (engine، G2P، نرمال‌سازی، DSP، دانلود مدل)
+    stt/        کلاینت و پروتکل تبدیل ویس به متن
     splitter/   کلاینت، تایپ‌ها و کش مدل جداکننده
     ort/        راه‌اندازی onnxruntime-web
     npz.ts      خواندن فایل‌های NPZ
-  pages/        صفحه‌ها (خانه، TTS، جداکننده، تنظیمات، آفلاین)
+  pages/        صفحه‌ها (خانه، TTS، تبدیل ویس به متن، جداکننده، تنظیمات، آفلاین)
   router/       مسیریابی
   stores/       state برنامه
-  workers/      ورکرهای TTS و Splitter
+  workers/      ورکرهای TTS، تبدیل ویس به متن و Splitter
 ```
 
 ## راه‌اندازی
@@ -72,6 +80,7 @@ npm run build
 |---|---|---|---|
 | TTS | flow، encoder، decoder، وزن‌ها، sentencepiece، g2p (ONNX/NPZ) | Hugging Face (مسیر در `src/lib/tts/modelRegistry.ts`) | IndexedDB |
 | Splitter | htdemucs (ONNX) | آدرس پیش‌فرض `demucs-web` | IndexedDB |
+| تبدیل ویس به متن | Whisper Large v3 Turbo Persian (ONNX: q4f16/q4/q8) | `mehrshadjavid/whisper-large-v3-turbo-persian-ONNX` در Hugging Face | Cache API مرورگر (transformers.js) |
 
 - برای نمایش نوار پیشرفت و زمان تقریبی دانلود، حجم فایل‌های TTS در `modelRegistry.ts` تخمینی است و باید با حجم واقعی فایل‌ها هماهنگ شود.
 - پاک‌کردن کش از صفحه مربوط به هر ابزار یا از تنظیمات مرورگر ممکن است.

@@ -2,9 +2,9 @@ import { createRouter, createWebHistory } from "vue-router";
 import { features } from "@/config/features";
 
 const DEFAULT_TITLE =
-  "ابزارهای هوش مصنوعی آفلاین · تبدیل متن به گفتار و جداسازی صدا";
+  "ابزارهای هوش مصنوعی آفلاین · تبدیل متن به گفتار، ویس به متن و جداسازی صدا";
 const DEFAULT_DESCRIPTION =
-  "تبدیل متن به گفتار فارسی با کلون صدا و جداسازی صدای خواننده از موسیقی، کاملاً در مرورگر و آفلاین. بدون آپلود فایل، با پردازش WebGPU و WASM و حفظ حریم خصوصی.";
+  "تبدیل متن به گفتار فارسی با کلون صدا، تبدیل ویس به متن با Whisper و جداسازی صدای خواننده از موسیقی، کاملاً در مرورگر و آفلاین. بدون آپلود فایل، با پردازش WebGPU و WASM و حفظ حریم خصوصی.";
 const SITE_ORIGIN = "https://ai-tools.mhkarami97.ir";
 const DEFAULT_ROBOTS =
   "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
