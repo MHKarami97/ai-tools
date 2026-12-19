@@ -1,8 +1,16 @@
+import { STT_ENGINES, STT_MODEL_ID } from '@/lib/stt/protocol';
+import { TINYASR_MODEL_ID } from '@/lib/stt/tinyasrProtocol';
 import type { LyricWord, TimeRange } from './types';
 
 export interface WhisperModelOption {
   readonly id: string;
   readonly label: string;
+}
+
+export type TranscriptionEngine = 'tinyasr' | 'stt-whisper' | 'legacy-whisper';
+
+export interface TranscriptionModelOption extends WhisperModelOption {
+  readonly engine: TranscriptionEngine;
 }
 
 export interface LanguageOption {
@@ -21,6 +29,30 @@ export const WHISPER_MODELS: readonly WhisperModelOption[] = [
   { id: 'onnx-community/whisper-base_timestamped', label: 'Base (سریع‌تر، دقت کمتر)' },
   { id: 'onnx-community/whisper-small_timestamped', label: 'Small (دقیق‌تر، سنگین‌تر)' },
 ];
+
+const TINYASR_LABEL =
+  STT_ENGINES.find((item) => item.id === 'tinyasr')?.label ?? 'TinyASR فارسی';
+const STT_WHISPER_LABEL =
+  STT_ENGINES.find((item) => item.id === 'whisper')?.label ?? 'Whisper Large v3 Turbo';
+
+export const TRANSCRIPTION_MODELS: readonly TranscriptionModelOption[] = [
+  { id: TINYASR_MODEL_ID, label: TINYASR_LABEL, engine: 'tinyasr' },
+  { id: STT_MODEL_ID, label: STT_WHISPER_LABEL, engine: 'stt-whisper' },
+  ...WHISPER_MODELS.map(
+    (model): TranscriptionModelOption => ({
+      id: model.id,
+      label: model.label,
+      engine: 'legacy-whisper',
+    }),
+  ),
+];
+
+export function engineOfModel(modelId: string): TranscriptionEngine {
+  return (
+    TRANSCRIPTION_MODELS.find((item) => item.id === modelId)?.engine ??
+    'legacy-whisper'
+  );
+}
 
 export const LANGUAGES: readonly LanguageOption[] = [
   { code: 'persian', label: 'فارسی' },

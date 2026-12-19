@@ -77,6 +77,15 @@
 
       <div class="option-grid">
         <div class="field">
+          <span>مدل تشخیص</span>
+          <AppSelect
+            v-model="modelId"
+            aria-label="مدل تشخیص"
+            :disabled="isBusy"
+            :options="TRANSCRIPTION_MODELS.map((item) => ({ value: item.id, label: item.label }))"
+          />
+        </div>
+        <div v-if="!isTinyAsr" class="field">
           <span>زبان خواننده</span>
           <AppSelect
             v-model="languageCode"
@@ -85,18 +94,9 @@
             :options="LANGUAGES.map((item) => ({ value: item.code, label: item.label }))"
           />
         </div>
-        <div class="field">
-          <span>مدل تشخیص</span>
-          <AppSelect
-            v-model="modelId"
-            aria-label="مدل تشخیص"
-            :disabled="isBusy"
-            :options="WHISPER_MODELS.map((item) => ({ value: item.id, label: item.label }))"
-          />
-        </div>
       </div>
 
-      <div class="option-grid">
+      <div v-if="!isTinyAsr" class="option-grid">
         <div class="field">
           <span>حالت اجرا</span>
           <AppSelect
@@ -107,6 +107,9 @@
           />
         </div>
       </div>
+      <p v-else class="note">
+        TinyASR فقط زبان فارسی را پشتیبانی می‌کند و به تنظیم زبان و حالت اجرا نیاز ندارد.
+      </p>
 
       <button
         class="primary-button"
@@ -507,13 +510,14 @@ import {
 import { DEFAULT_LINE_OPTIONS, LineBuilder } from "@/lib/lyrics/lineBuilder";
 import { LyricsAligner } from "@/lib/lyrics/lyricsAligner";
 import {
-  TranscribeClient,
-  type TranscribeProgress,
-} from "@/lib/lyrics/transcribeClient";
+  TimedTranscriber,
+  type TimedTranscribeProgress,
+} from "@/lib/lyrics/timedTranscriber";
 import {
   EXECUTION_PROFILES,
   LANGUAGES,
-  WHISPER_MODELS,
+  TRANSCRIPTION_MODELS,
+  engineOfModel,
   type ExecutionProfile,
 } from "@/lib/lyrics/transcribeProtocol";
 import {
@@ -546,7 +550,7 @@ const SAVE_DEBOUNCE_MS = 1000;
 
 const lineBuilder = new LineBuilder();
 const aligner = new LyricsAligner();
-const transcribeClient = new TranscribeClient();
+const timedTranscriber = new TimedTranscriber();
 let exporter: LyricVideoExporter | null = null;
 
 const duration = props.vocals.left.length / props.vocals.sampleRate;
@@ -559,8 +563,9 @@ const rangeStart = ref(0);
 const rangeEnd = ref(Math.min(duration, DEFAULT_CLIP_SECONDS));
 
 const languageCode = ref<string | null>("persian");
-const modelId = ref(WHISPER_MODELS[0].id);
-const profile = ref<ExecutionProfile>("smooth");
+const modelId = ref(TRANSCRIPTION_MODELS[0].id);
+const profile = ref<ExecutionProfile>("balanced");
+const isTinyAsr = computed(() => engineOfModel(modelId.value) === "tinyasr");
 const isTranscribing = ref(false);
 const transcribeStatus = ref("");
 const downloadPercent = ref(0);
@@ -773,12 +778,20 @@ async function restoreAssets(saved: LoadedLyricDraft): Promise<void> {
   }
 }
 
+function isExecutionProfile(value: string): value is ExecutionProfile {
+  return value === "smooth" || value === "balanced" || value === "fast";
+}
+
 function applyDraft(draft: LyricVideoDraft, video: Blob | null): void {
   rangeStart.value = draft.rangeStart ?? rangeStart.value;
   rangeEnd.value = draft.rangeEnd ?? rangeEnd.value;
   languageCode.value = draft.languageCode ?? null;
-  modelId.value = draft.modelId ?? modelId.value;
-  profile.value = (draft.profile as ExecutionProfile) ?? profile.value;
+  modelId.value = TRANSCRIPTION_MODELS.some((item) => item.id === draft.modelId)
+    ? draft.modelId
+    : modelId.value;
+  profile.value = isExecutionProfile(draft.profile)
+    ? draft.profile
+    : profile.value;
   words.value = draft.words ?? [];
   lyricsText.value = draft.lyricsText ?? "";
   maxWordsPerLine.value = draft.maxWordsPerLine ?? maxWordsPerLine.value;
@@ -875,7 +888,7 @@ function setEndFromPlayer(): void {
   normalizeRange();
 }
 
-function onTranscribeProgress(progress: TranscribeProgress): void {
+function onTranscribeProgress(progress: TimedTranscribeProgress): void {
   if (progress.kind === "model") {
     downloadPercent.value =
       progress.total > 0 ? (progress.loaded / progress.total) * 100 : 0;
@@ -883,13 +896,23 @@ function onTranscribeProgress(progress: TranscribeProgress): void {
     return;
   }
 
-  if (progress.kind === "decode") {
+  if (progress.kind === "windows") {
     downloadPercent.value =
       progress.total > 0 ? (progress.done / progress.total) * 100 : 0;
     transcribeStatus.value =
       progress.done >= progress.total
         ? "در حال نهایی‌سازی..."
         : `در حال تشخیص متن: بخش ${progress.done + 1} از ${progress.total}`;
+    return;
+  }
+
+  if (progress.kind === "fraction") {
+    const percent = Math.min(100, Math.max(0, progress.done * 100));
+    downloadPercent.value = percent;
+    transcribeStatus.value =
+      progress.done >= 1
+        ? "در حال نهایی‌سازی..."
+        : `در حال تشخیص متن: ${Math.round(percent)}٪`;
     return;
   }
 
@@ -906,8 +929,8 @@ async function transcribe(): Promise<void> {
   const selected: TimeRange = { start: rangeStart.value, end: rangeEnd.value };
 
   try {
-    transcribeClient.onProgress = onTranscribeProgress;
-    const result = await transcribeClient.transcribe({
+    timedTranscriber.onProgress = onTranscribeProgress;
+    const result = await timedTranscriber.transcribe({
       left: props.vocals.left,
       right: props.vocals.right,
       sampleRate: props.vocals.sampleRate,
@@ -918,7 +941,7 @@ async function transcribe(): Promise<void> {
     });
 
     if (result.words.length === 0) {
-      transcribeStatus.value = "متنی تشخیص داده نشد. بازه یا زبان را عوض کنید.";
+      transcribeStatus.value = "متنی تشخیص داده نشد. بازه یا مدل را عوض کنید.";
       return;
     }
 
@@ -940,7 +963,7 @@ async function transcribe(): Promise<void> {
 }
 
 function cancelTranscribe(): void {
-  transcribeClient.cancel();
+  timedTranscriber.cancel();
 }
 
 function applyLines(next: readonly LyricLine[]): void {
@@ -1201,7 +1224,7 @@ onBeforeUnmount(() => {
   if (saveTimer !== null) void persistDraft();
   cancelAnimationFrame(rafId);
   if (alignTimer !== null) clearTimeout(alignTimer);
-  transcribeClient.cancel();
+  timedTranscriber.cancel();
   exporter?.cancel();
   URL.revokeObjectURL(audioUrl);
   clearResult();

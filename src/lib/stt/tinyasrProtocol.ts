@@ -33,7 +33,7 @@ export type TinyAsrWorkerResponse =
   | { readonly type: 'status'; readonly message: string }
   | { readonly type: 'events'; readonly events: readonly TinyAsrEvent[]; readonly reset?: boolean }
   | { readonly type: 'progress'; readonly done: number }
-  | { readonly type: 'file-done'; readonly text: string; readonly rtf: number; readonly lang: string }
+  | { readonly type: 'file-done'; readonly text: string; readonly rtf: number; readonly lang: string; readonly words?: readonly TinyAsrWord[] }
   | { readonly type: 'live-ready' }
   | { readonly type: 'live-stopped' }
   | { readonly type: 'error'; readonly message: string };

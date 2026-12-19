@@ -644,6 +644,7 @@ async function handleRequest(request: TinyAsrWorkerRequest): Promise<void> {
         text: wordsToText(words),
         rtf,
         lang: lang || TINYASR_LANGUAGE,
+        words,
       });
       return;
     }

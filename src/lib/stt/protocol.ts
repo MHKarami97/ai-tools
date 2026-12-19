@@ -37,12 +37,19 @@ export const STT_LANGUAGES: readonly SttLanguageOption[] = [
   { code: null, label: 'تشخیص خودکار' },
 ];
 
+export interface SttWord {
+  readonly text: string;
+  readonly start: number;
+  readonly end: number;
+}
+
 export interface SttInput {
   readonly audio: Float32Array;
   readonly sampleRate: number;
   readonly modelId: string;
   readonly language: string | null;
   readonly profile: ExecutionProfile;
+  readonly returnWords?: boolean;
 }
 
 export interface SttRequest extends SttInput {
@@ -53,5 +60,5 @@ export type SttMessage =
   | { readonly type: 'model-progress'; readonly loaded: number; readonly total: number }
   | { readonly type: 'window-progress'; readonly done: number; readonly total: number }
   | { readonly type: 'status'; readonly message: string }
-  | { readonly type: 'done'; readonly text: string; readonly device: 'webgpu' | 'wasm' }
+  | { readonly type: 'done'; readonly text: string; readonly device: 'webgpu' | 'wasm'; readonly words?: readonly SttWord[] }
   | { readonly type: 'error'; readonly message: string };

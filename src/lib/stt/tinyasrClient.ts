@@ -1,4 +1,4 @@
-import type { TinyAsrEvent, TinyAsrWorkerRequest, TinyAsrWorkerResponse } from './tinyasrProtocol';
+import type { TinyAsrEvent, TinyAsrWorkerRequest, TinyAsrWorkerResponse, TinyAsrWord } from './tinyasrProtocol';
 
 export type TinyAsrProgress =
   | { readonly kind: 'model'; readonly loaded: number; readonly total: number }
@@ -9,6 +9,7 @@ export interface TinyAsrFileResult {
   readonly text: string;
   readonly rtf: number;
   readonly lang: string;
+  readonly words: readonly TinyAsrWord[];
 }
 
 export const TINYASR_CANCELLED_MESSAGE = 'تشخیص گفتار لغو شد.';
@@ -129,7 +130,12 @@ export class TinyAsrClient {
         const pending = this.pending;
         this.pending = null;
         this.releaseWorker();
-        pending?.resolve({ text: message.text, rtf: message.rtf, lang: message.lang });
+        pending?.resolve({
+          text: message.text,
+          rtf: message.rtf,
+          lang: message.lang,
+          words: message.words ?? [],
+        });
         break;
       }
       case 'live-ready': {

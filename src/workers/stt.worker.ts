@@ -4,6 +4,7 @@ import {
   type ExecutionProfile,
   type SttMessage,
   type SttRequest,
+  type SttWord,
 } from '@/lib/stt/protocol';
 
 type Device = 'webgpu' | 'wasm';
@@ -173,6 +174,7 @@ class DownloadProgress {
 
 class SttJob {
   private readonly settings: ProfileSettings;
+  private wordTimestamps = true;
 
   constructor(private readonly request: SttRequest) {
     this.settings = PROFILES[request.profile] ?? PROFILES.smooth;
@@ -191,12 +193,17 @@ class SttJob {
 
     const audio = new AudioPreprocessor().toInput(this.request.audio, this.request.sampleRate);
     const outcome = await this.transcribeWithFallback(audio);
-    send({ type: 'done', text: outcome.text, device: outcome.device });
+    send({
+      type: 'done',
+      text: outcome.text,
+      device: outcome.device,
+      words: this.request.returnWords ? outcome.words : undefined,
+    });
   }
 
   private async transcribeWithFallback(
     audio: Float32Array,
-  ): Promise<{ text: string; device: Device }> {
+  ): Promise<{ text: string; device: Device; words?: SttWord[] }> {
     const adapter = this.settings.allowWebGpu ? await this.detectAdapter() : null;
     const attempts: readonly { device: Device; dtype: Dtype }[] = adapter
       ? [
@@ -209,8 +216,8 @@ class SttJob {
     for (const attempt of attempts) {
       try {
         const transcriber = await this.createTranscriber(attempt.device, attempt.dtype);
-        const text = await this.transcribeWindows(transcriber, audio, attempt.device);
-        return { text, device: attempt.device };
+        const outcome = await this.transcribeWindows(transcriber, audio, attempt.device);
+        return { ...outcome, device: attempt.device };
       } catch (error) {
         lastError = error;
         if (attempt.device === 'webgpu') {
@@ -243,9 +250,10 @@ class SttJob {
     transcriber: Transcriber,
     audio: Float32Array,
     device: Device,
-  ): Promise<string> {
+  ): Promise<{ text: string; words?: SttWord[] }> {
     const windows = new WindowPlanner().plan(audio.length / STT_SAMPLE_RATE);
     const parts: string[] = [];
+    const words: SttWord[] = [];
 
     send({
       type: 'status',
@@ -257,21 +265,37 @@ class SttJob {
 
       const from = Math.floor(audioWindow.start * STT_SAMPLE_RATE);
       const to = Math.min(audio.length, Math.ceil(audioWindow.end * STT_SAMPLE_RATE));
-      const output = await transcriber(audio.subarray(from, to), this.buildOptions());
+      const slice = audio.subarray(from, to);
+      let output: unknown;
+      try {
+        output = await transcriber(slice, this.buildOptions());
+      } catch (error) {
+        if (!this.request.returnWords || !this.wordTimestamps) {
+          throw error;
+        }
+        this.wordTimestamps = false;
+        output = await transcriber(slice, this.buildOptions(false));
+      }
 
       parts.push(...this.parseTexts(output, audioWindow));
+      if (this.request.returnWords) {
+        words.push(...this.parseWords(output, audioWindow));
+      }
       if (this.settings.yieldMs > 0) {
         await pause(this.settings.yieldMs);
       }
     }
 
     send({ type: 'window-progress', done: windows.length, total: windows.length });
-    return normalizeText(parts.join(' '));
+    return {
+      text: normalizeText(parts.join(' ')),
+      words: this.request.returnWords ? words : undefined,
+    };
   }
 
-  private buildOptions(): Record<string, unknown> {
+  private buildOptions(wordTimestamps = this.wordTimestamps): Record<string, unknown> {
     const options: Record<string, unknown> = {
-      return_timestamps: true,
+      return_timestamps: this.request.returnWords && wordTimestamps ? 'word' : true,
       task: 'transcribe',
       top_k: 0,
       do_sample: false,
@@ -282,6 +306,72 @@ class SttJob {
     }
 
     return options;
+  }
+
+  private parseWords(output: unknown, audioWindow: AudioWindow): SttWord[] {
+    const result = (Array.isArray(output) ? output[0] : output) as
+      | { text?: string; chunks?: WhisperChunk[] }
+      | undefined;
+    if (!result) {
+      return [];
+    }
+
+    if (!result.chunks || result.chunks.length === 0) {
+      const text = (result.text ?? '').trim();
+      if (!text) {
+        return [];
+      }
+      return text
+        .split(/\s+/)
+        .filter((part) => part.length > 0)
+        .map((part, index, list) => {
+          const step = (audioWindow.end - audioWindow.start) / list.length;
+          return {
+            text: part,
+            start: audioWindow.start + index * step,
+            end: audioWindow.start + (index + 1) * step,
+          };
+        });
+    }
+
+    const words: SttWord[] = [];
+    for (const chunk of result.chunks) {
+      const text = (chunk.text ?? '').trim();
+      if (text.length === 0) {
+        continue;
+      }
+
+      const rawStart = chunk.timestamp?.[0] ?? 0;
+      const rawEnd = chunk.timestamp?.[1] ?? rawStart + 0.4;
+      const start = rawStart + audioWindow.start;
+      const end = rawEnd + audioWindow.start;
+      const middle = (start + end) / 2;
+
+      if (middle < audioWindow.keepFrom || middle >= audioWindow.keepTo) {
+        continue;
+      }
+
+      const tokens = text.split(/\s+/).filter((part) => part.length > 0);
+      const safeEnd = Math.max(end, start + 0.01);
+      const span = safeEnd - start;
+      const totalWeight =
+        tokens.reduce((sum, token) => sum + token.length, 0) || tokens.length || 1;
+      let cursor = start;
+
+      for (const token of tokens) {
+        const tokenSpan = span * (token.length / totalWeight);
+        const tokenStart = cursor;
+        const tokenEnd = Math.min(safeEnd, cursor + tokenSpan);
+        cursor = tokenEnd;
+        words.push({
+          text: token,
+          start: tokenStart,
+          end: Math.max(tokenEnd, tokenStart + 0.01),
+        });
+      }
+    }
+
+    return words;
   }
 
   private parseTexts(output: unknown, audioWindow: AudioWindow): string[] {

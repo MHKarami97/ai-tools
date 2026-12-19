@@ -1,4 +1,6 @@
-import type { SttInput, SttMessage, SttRequest } from './protocol';
+import type { SttInput, SttMessage, SttRequest, SttWord } from './protocol';
+
+export type { SttWord };
 
 export type SttProgress =
   | { readonly kind: 'model'; readonly loaded: number; readonly total: number }
@@ -8,6 +10,7 @@ export type SttProgress =
 export interface SttResult {
   readonly text: string;
   readonly device: 'webgpu' | 'wasm';
+  readonly words?: readonly SttWord[];
 }
 
 export const STT_CANCELLED_MESSAGE = 'تشخیص گفتار لغو شد.';
@@ -28,6 +31,7 @@ export class SttClient {
       modelId: input.modelId,
       language: input.language,
       profile: input.profile,
+      returnWords: input.returnWords,
     };
     const worker = new Worker(new URL('../../workers/stt.worker.ts', import.meta.url), {
       type: 'module',
@@ -76,7 +80,7 @@ export class SttClient {
         break;
       case 'done':
         this.release();
-        resolve({ text: message.text, device: message.device });
+        resolve({ text: message.text, device: message.device, words: message.words });
         break;
       case 'error':
         this.release();
