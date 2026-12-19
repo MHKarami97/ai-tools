@@ -82,7 +82,7 @@ export class LyricVideoExporter {
       quality: new Quality({ bitrate }),
     });
     if (videoCodec === null) {
-      throw new Error('مرورگر شما برای این اندازه و نرخ فریم، انکودر ویدئو ندارد. اندازه را کوچک‌تر کنید.');
+      throw new Error('سیستم شما برای این اندازه و نرخ فریم، انکودر ویدئو ندارد. اندازه را کوچک‌تر کنید.');
     }
 
     const audioCodec = await getFirstEncodableAudioCodec(AUDIO_CODEC_PREFERENCE.slice(), {
@@ -91,7 +91,7 @@ export class LyricVideoExporter {
       quality: new Quality({ bitrate: AUDIO_BITRATE }),
     });
     if (audioCodec === null) {
-      throw new Error('مرورگر شما انکودر صدا (AAC یا Opus) ندارد.');
+      throw new Error('سیستم شما انکودر صدا (AAC یا Opus) ندارد.');
     }
 
     await fontLoader.ensure(request.style.fontFamily, request.style.fontWeight);

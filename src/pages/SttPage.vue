@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AppSelect from '@/components/AppSelect.vue'
 import HistoryList from '@/components/HistoryList.vue'
 import { decodeToMono } from '@/lib/audio/resample'
 import { formatBytes } from '@/lib/format'
@@ -230,7 +231,7 @@ function describeMicrophoneError(error: unknown): string {
     switch (error.name) {
       case 'NotAllowedError':
       case 'PermissionDeniedError':
-        return 'دسترسی به میکروفون داده نشد. لطفاً از تنظیمات مرورگر اجازه دسترسی به میکروفون را فعال کنید.'
+        return 'دسترسی به میکروفون داده نشد. لطفاً از تنظیمات سیستم اجازه دسترسی به میکروفون را فعال کنید.'
       case 'NotFoundError':
       case 'DevicesNotFoundError':
         return 'میکروفونی در دستگاه پیدا نشد.'
@@ -627,282 +628,379 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="space-y-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-    <header>
-      <h1 class="text-2xl font-bold">تبدیل ویس به متن فارسی</h1>
-      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        ویس یا فایل صوتی خود را به متن قابل ویرایش تبدیل کنید یا به‌صورت زنده و هم‌زمان صحبت کنید تا متن نوشته شود. همه پردازش‌ها داخل سیستم و آفلاین انجام می‌شود و مدل فقط بار اول دانلود می‌شود.
-      </p>
+  <div class="space-y-3">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-start gap-3.5">
+        <span class="icon-tile tile-sky mt-0.5">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"
+            />
+          </svg>
+        </span>
+        <div>
+          <h1 class="page-title">تبدیل ویس به متن فارسی</h1>
+          <p class="page-subtitle">
+            ویس یا فایل صوتی خود را به متن قابل ویرایش تبدیل کنید یا به‌صورت زنده و هم‌زمان صحبت کنید تا متن نوشته شود. همه
+            پردازش‌ها داخل سیستم و آفلاین انجام می‌شود و مدل فقط بار اول دانلود می‌شود.
+          </p>
+        </div>
+      </div>
+      <span class="badge w-fit shrink-0">
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
+          />
+        </svg>
+        پردازش محلی
+      </span>
     </header>
 
-    <div class="flex flex-wrap gap-2" role="tablist" aria-label="روش تبدیل">
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="mode === 'file'"
-        :disabled="locked"
-        class="rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50"
-        :class="
-          mode === 'file'
-            ? 'bg-emerald-600 text-white'
-            : 'border border-slate-300 dark:border-slate-700'
-        "
-        @click="selectMode('file')"
+    <section class="card mt-6 p-4 sm:p-6 lg:p-8">
+      <div
+        class="inline-flex w-full max-w-md rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1.5 dark:border-white/10 dark:bg-white/5"
+        role="tablist"
+        aria-label="روش تبدیل"
       >
-        تبدیل فایل صوتی
-      </button>
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="mode === 'live'"
-        :disabled="locked"
-        class="rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50"
-        :class="
-          mode === 'live'
-            ? 'bg-emerald-600 text-white'
-            : 'border border-slate-300 dark:border-slate-700'
-        "
-        @click="selectMode('live')"
-      >
-        ضبط زنده (دیکته)
-      </button>
-    </div>
-
-    <div
-      v-if="mode === 'file'"
-      class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"
-    >
-      <h2 class="font-semibold">فایل صوتی</h2>
-      <p class="text-sm text-slate-600 dark:text-slate-400">
-        یک فایل صوتی (مثل MP3، WAV، M4A، OGG یا FLAC) انتخاب کنید.
-      </p>
-      <input
-        ref="fileInput"
-        type="file"
-        accept="audio/*,.m4a,.mp3,.wav,.ogg,.flac,.opus,.webm"
-        :disabled="locked"
-        aria-label="فایل صوتی"
-        class="block w-full text-sm file:me-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:px-3 file:py-1.5 file:text-white disabled:opacity-50"
-        @change="onFileChange"
-      />
-      <p v-if="selectedFile" class="text-sm text-emerald-700 dark:text-emerald-400">
-        <span dir="auto">{{ selectedFile.name }}</span> · {{ formatBytes(selectedFile.size) }}
-      </p>
-      <p v-else-if="sourceName" class="text-sm text-slate-600 dark:text-slate-400">
-        متن بازیابی‌شده از: <span dir="auto">{{ sourceName }}</span>
-      </p>
-
-      <label class="block text-sm">
-        مدل تشخیص گفتار
-        <select
-          v-model="engine"
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="mode === 'file'"
           :disabled="locked"
-          class="mt-1 w-full rounded-lg border border-slate-300 bg-transparent p-2 dark:border-slate-700"
+          class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all disabled:opacity-50 sm:text-sm"
+          :class="
+            mode === 'file'
+              ? 'bg-white text-emerald-700 shadow-md dark:bg-slate-800 dark:text-emerald-300'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+          "
+          @click="selectMode('file')"
         >
-          <option v-for="option in STT_ENGINES" :key="option.id" :value="option.id">
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
-
-      <div v-if="engine === 'whisper'" class="grid gap-3 sm:grid-cols-2">
-        <label class="block text-sm">
-          حالت اجرا
-          <select
-            v-model="profile"
-            :disabled="locked"
-            class="mt-1 w-full rounded-lg border border-slate-300 bg-transparent p-2 dark:border-slate-700"
-          >
-            <option v-for="option in STT_EXECUTION_PROFILES" :key="option.id" :value="option.id">
-              {{ option.label }}
-            </option>
-          </select>
-        </label>
-        <label class="block text-sm">
-          زبان
-          <select
-            v-model="language"
-            :disabled="locked"
-            class="mt-1 w-full rounded-lg border border-slate-300 bg-transparent p-2 dark:border-slate-700"
-          >
-            <option v-for="option in STT_LANGUAGES" :key="option.label" :value="option.code">
-              {{ option.label }}
-            </option>
-          </select>
-        </label>
-      </div>
-      <p v-if="engine === 'whisper'" class="text-xs text-slate-500 dark:text-slate-400">
-        این مدل برای زبان فارسی بهینه شده و دقت بالاتری دارد؛ روی دستگاه‌های ضعیف ممکن است کند باشد.
-      </p>
-      <p v-else class="text-xs text-slate-500 dark:text-slate-400">
-        مدل سبک TinyASR فارسی (حدود ۳۶ مگابایت) بدون نیاز به WebGPU اجرا می‌شود و برای دستگاه‌های ضعیف مناسب است. بار اول دانلود و سپس در مرورگر ذخیره می‌شود.
-      </p>
-
-      <div class="flex flex-wrap gap-2">
-        <button
-          type="button"
-          class="rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-50"
-          :disabled="!canStart"
-          @click="startFile"
-        >
-          {{ busy ? 'در حال تشخیص...' : 'تبدیل به متن' }}
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
+            />
+          </svg>
+          تبدیل فایل صوتی
         </button>
         <button
-          v-if="busy"
           type="button"
-          class="rounded-lg border border-slate-300 px-4 py-2 text-sm dark:border-slate-700"
-          @click="cancelFile"
+          role="tab"
+          :aria-selected="mode === 'live'"
+          :disabled="locked"
+          class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all disabled:opacity-50 sm:text-sm"
+          :class="
+            mode === 'live'
+              ? 'bg-white text-emerald-700 shadow-md dark:bg-slate-800 dark:text-emerald-300'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+          "
+          @click="selectMode('live')"
         >
-          لغو
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"
+            />
+          </svg>
+          ضبط زنده (دیکته)
         </button>
       </div>
-
-      <div v-if="busy" class="space-y-1" role="status" aria-live="polite">
-        <div class="h-2 overflow-hidden rounded bg-slate-200 dark:bg-slate-800">
-          <div class="h-full bg-emerald-600 transition-all" :style="{ width: progressPercent + '%' }" />
-        </div>
-        <p class="text-xs text-slate-500">{{ statusMessage }} · {{ progressPercent }}%</p>
-        <p v-if="windowProgress" class="text-xs text-slate-500">
-          بخش {{ windowProgress.done }} از {{ windowProgress.total }}
-        </p>
-      </div>
-    </div>
-
-    <div v-else class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-      <h2 class="font-semibold">ضبط زنده و دیکته</h2>
-      <p class="text-sm text-slate-600 dark:text-slate-400">
-        با میکروفون صحبت کنید تا متن هم‌زمان با صحبت شما نوشته شود. مدل سبک TinyASR فارسی (حدود ۳۶ مگابایت) بار اول دانلود و سپس در مرورگر ذخیره می‌شود.
-      </p>
 
       <div
-        class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-950/40"
-        aria-live="polite"
+        v-if="mode === 'file'"
+        class="mt-5 grid gap-5 lg:grid-cols-5 lg:items-start"
       >
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span v-if="liveActive" class="inline-flex items-center gap-2 font-medium text-red-600 dark:text-red-400">
-            <span class="h-2 w-2 animate-pulse rounded-full bg-red-600" aria-hidden="true" />
-            در حال ضبط
-          </span>
-          <span v-else-if="!busy" class="text-slate-500">آماده ضبط</span>
-          <span v-else class="text-slate-500">{{ statusMessage }}</span>
-          <span v-if="liveActive || liveDurationSeconds > 0" class="text-slate-500" dir="ltr">
-            {{ formatDuration(liveDurationSeconds) }}
-          </span>
-        </div>
-        <p
-          v-if="liveTranscript"
-          dir="auto"
-          class="whitespace-pre-wrap leading-8 text-slate-900 dark:text-slate-100"
-        >
-          {{ liveTranscript }}
-        </p>
-        <p v-else-if="liveActive" class="text-sm text-slate-500">
-          در حال گوش دادن... صحبت کنید.
-        </p>
-        <p v-else class="text-sm text-slate-500">
-          برای شروع دیکته، دکمه «شروع ضبط زنده» را بزنید. متن هم‌زمان با صحبت شما اینجا نمایش داده می‌شود.
-        </p>
-        <p v-if="liveActive && statusMessage" class="mt-2 text-xs text-slate-500">
-          {{ statusMessage }}
-        </p>
-      </div>
+        <div class="space-y-4 lg:col-span-3">
+          <div class="flex items-center gap-3">
+            <span class="icon-tile tile-soft h-11 w-11 rounded-xl">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"
+                />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-base font-bold">فایل صوتی</h2>
+              <p class="mt-0.5 text-xs leading-6 text-slate-500 dark:text-slate-400">
+                یک فایل صوتی (مثل MP3، WAV، M4A، OGG یا FLAC) انتخاب کنید.
+              </p>
+            </div>
+          </div>
 
-      <div class="flex flex-wrap gap-2">
-        <template v-if="liveActive">
-          <button
-            type="button"
-            class="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
-            @click="stopLive"
-          >
-            توقف و تبدیل به متن
-          </button>
-          <button
-            type="button"
-            class="rounded-lg border border-slate-300 px-4 py-2 text-sm dark:border-slate-700"
-            @click="cancelLive"
-          >
-            لغو ضبط
-          </button>
-        </template>
-        <template v-else>
-          <button
-            type="button"
-            class="rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+          <input
+            ref="fileInput"
+            type="file"
+            accept="audio/*,.m4a,.mp3,.wav,.ogg,.flac,.opus,.webm"
             :disabled="locked"
-            @click="startLive"
-          >
-            {{ liveStartLabel }}
-          </button>
-          <button
-            v-if="busy"
-            type="button"
-            class="rounded-lg border border-slate-300 px-4 py-2 text-sm dark:border-slate-700"
-            @click="cancelLive"
-          >
-            لغو
-          </button>
-        </template>
-      </div>
+            aria-label="فایل صوتی"
+            class="file-input"
+            @change="onFileChange"
+          />
 
-      <div v-if="busy && mode === 'live'" class="space-y-1" role="status" aria-live="polite">
-        <div class="h-2 overflow-hidden rounded bg-slate-200 dark:bg-slate-800">
-          <div class="h-full bg-emerald-600 transition-all" :style="{ width: progressPercent + '%' }" />
+          <p v-if="selectedFile" class="callout callout-info break-all">
+            <span dir="auto" class="font-semibold">{{ selectedFile.name }}</span> · {{ formatBytes(selectedFile.size) }}
+          </p>
+          <p v-else-if="sourceName" class="text-sm text-slate-600 dark:text-slate-300">
+            متن بازیابی‌شده از: <span dir="auto" class="font-semibold">{{ sourceName }}</span>
+          </p>
+
+          <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <button
+              type="button"
+              class="btn btn-primary w-full sm:w-auto"
+              :disabled="!canStart"
+              @click="startFile"
+            >
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"
+                />
+              </svg>
+              {{ busy ? 'در حال تشخیص...' : 'تبدیل به متن' }}
+            </button>
+            <button v-if="busy" type="button" class="btn btn-secondary w-full sm:w-auto" @click="cancelFile">
+              لغو
+            </button>
+          </div>
+
+          <div v-if="busy" class="card-soft space-y-2 p-4" role="status" aria-live="polite">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-600 dark:text-slate-300">{{ statusMessage }}</span>
+              <span class="text-slate-500">{{ progressPercent }}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" :style="{ width: progressPercent + '%' }" />
+            </div>
+            <p v-if="windowProgress" class="field-hint">
+              بخش {{ windowProgress.done }} از {{ windowProgress.total }}
+            </p>
+          </div>
         </div>
-        <p class="text-xs text-slate-500">{{ statusMessage }} · {{ progressPercent }}%</p>
-      </div>
-    </div>
 
-    <p v-if="errorMessage" role="alert" class="rounded-lg bg-red-100 px-3 py-2 text-sm text-red-800">
+        <div class="card-soft space-y-4 p-4 sm:p-5 lg:col-span-2">
+          <div class="block">
+            <span class="label mb-1.5 block">مدل تشخیص گفتار</span>
+            <AppSelect
+              v-model="engine"
+              aria-label="مدل تشخیص گفتار"
+              :disabled="locked"
+              :options="STT_ENGINES.map((option) => ({ value: option.id, label: option.label }))"
+            />
+          </div>
+
+          <div v-if="engine === 'whisper'" class="grid gap-4 sm:grid-cols-2">
+            <div class="block">
+              <span class="label mb-1.5 block">حالت اجرا</span>
+              <AppSelect
+                v-model="profile"
+                aria-label="حالت اجرا"
+                :disabled="locked"
+                :options="STT_EXECUTION_PROFILES.map((option) => ({ value: option.id, label: option.label }))"
+              />
+            </div>
+            <div class="block">
+              <span class="label mb-1.5 block">زبان</span>
+              <AppSelect
+                v-model="language"
+                aria-label="زبان"
+                :disabled="locked"
+                :options="STT_LANGUAGES.map((option) => ({ value: option.code, label: option.label }))"
+              />
+            </div>
+          </div>
+          <p v-if="engine === 'whisper'" class="field-hint">
+            این مدل برای زبان فارسی بهینه شده و دقت بالاتری دارد؛ روی دستگاه‌های ضعیف ممکن است کند باشد.
+          </p>
+          <p v-else class="field-hint">
+            مدل سبک TinyASR فارسی (حدود ۳۶ مگابایت) بدون نیاز به WebGPU اجرا می‌شود و برای دستگاه‌های ضعیف مناسب است. بار
+            اول دانلود و سپس در سیستم ذخیره می‌شود.
+          </p>
+        </div>
+      </div>
+
+      <div v-else class="mt-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="icon-tile tile-soft h-11 w-11 rounded-xl">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"
+              />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-base font-bold">ضبط زنده و دیکته</h2>
+            <p class="mt-0.5 text-xs leading-6 text-slate-500 dark:text-slate-400">
+              با میکروفون صحبت کنید تا متن هم‌زمان با صحبت شما نوشته شود. مدل سبک TinyASR فارسی (حدود ۳۶ مگابایت) بار
+              اول دانلود و سپس در سیستم ذخیره می‌شود.
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-white/10 dark:bg-slate-950/40"
+          aria-live="polite"
+        >
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span v-if="liveActive" class="inline-flex items-center gap-2 font-bold text-red-600 dark:text-red-400">
+              <span class="h-2 w-2 animate-pulse rounded-full bg-red-500" aria-hidden="true" />
+              در حال ضبط
+            </span>
+            <span v-else-if="!busy" class="text-slate-500">آماده ضبط</span>
+            <span v-else class="text-slate-500">{{ statusMessage }}</span>
+            <span v-if="liveActive || liveDurationSeconds > 0" class="badge badge-muted" dir="ltr">
+              {{ formatDuration(liveDurationSeconds) }}
+            </span>
+          </div>
+          <p
+            v-if="liveTranscript"
+            dir="auto"
+            class="whitespace-pre-wrap text-base leading-9 text-slate-900 dark:text-slate-100"
+          >
+            {{ liveTranscript }}
+          </p>
+          <p v-else-if="liveActive" class="text-sm text-slate-500">در حال گوش دادن... صحبت کنید.</p>
+          <p v-else class="text-sm leading-8 text-slate-500">
+            برای شروع دیکته، دکمه «شروع ضبط زنده» را بزنید. متن هم‌زمان با صحبت شما اینجا نمایش داده می‌شود.
+          </p>
+          <p v-if="liveActive && statusMessage" class="mt-2 text-xs text-slate-500">
+            {{ statusMessage }}
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <template v-if="liveActive">
+            <button
+              type="button"
+              class="btn btn-primary w-full sm:w-auto"
+              @click="stopLive"
+            >
+              توقف و تبدیل به متن
+            </button>
+            <button type="button" class="btn btn-secondary w-full sm:w-auto" @click="cancelLive">
+              لغو ضبط
+            </button>
+          </template>
+          <template v-else>
+            <button
+              type="button"
+              class="btn btn-primary w-full sm:w-auto"
+              :disabled="locked"
+              @click="startLive"
+            >
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"
+                />
+              </svg>
+              {{ liveStartLabel }}
+            </button>
+            <button v-if="busy" type="button" class="btn btn-secondary w-full sm:w-auto" @click="cancelLive">
+              لغو
+            </button>
+          </template>
+        </div>
+
+        <div v-if="busy && mode === 'live'" class="card-soft space-y-2 p-4" role="status" aria-live="polite">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">{{ statusMessage }}</span>
+            <span class="text-slate-500">{{ progressPercent }}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" :style="{ width: progressPercent + '%' }" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p v-if="errorMessage" role="alert" class="callout callout-error">
       {{ errorMessage }}
     </p>
 
-    <div
-      v-if="resultText || outputName"
-      class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"
-    >
+    <section v-if="resultText || outputName" class="card space-y-4 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-semibold">متن تشخیص‌داده‌شده</h2>
-        <span v-if="durationSeconds !== null" class="text-xs text-slate-500" dir="ltr">
+        <div class="flex items-center gap-3">
+          <span class="icon-tile tile-emerald h-11 w-11 rounded-xl">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </span>
+          <h2 class="text-base font-bold">متن تشخیص‌داده‌شده</h2>
+        </div>
+        <span v-if="durationSeconds !== null" class="badge badge-muted" dir="ltr">
           {{ formatDuration(durationSeconds) }}
         </span>
       </div>
+
       <textarea
         v-model="resultText"
         dir="auto"
         rows="8"
         aria-label="متن تشخیص‌داده‌شده"
         placeholder="متنی تشخیص داده نشد."
-        class="w-full rounded-lg border border-slate-300 bg-transparent p-3 dark:border-slate-700"
+        class="input min-h-48 resize-y text-base leading-9"
       />
-      <div class="flex flex-wrap gap-2">
+
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <button
           type="button"
-          class="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm text-white disabled:opacity-50"
+          class="btn btn-primary w-full sm:w-auto"
           :disabled="!hasResult"
           @click="copyText"
         >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"
+            />
+          </svg>
           {{ copied ? 'کپی شد' : 'کپی متن' }}
         </button>
         <button
           type="button"
-          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-slate-700"
+          class="btn btn-secondary w-full sm:w-auto"
           :disabled="!hasResult"
           @click="downloadText"
         >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
+            />
+          </svg>
           دانلود متن (TXT)
         </button>
         <button
           v-if="!busy"
           type="button"
-          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-slate-700"
+          class="btn btn-ghost w-full sm:w-auto"
           :disabled="!hasResult"
           @click="saveEdits"
         >
           {{ saveButtonLabel }}
         </button>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <HistoryList kind="stt" title="تاریخچه تبدیل ویس به متن" source-label="فایل صوتی" />
+    <HistoryList kind="stt" title="تاریخچه تبدیل ویس به متن" source-label="فایل صوتی" />
+  </div>
 </template>

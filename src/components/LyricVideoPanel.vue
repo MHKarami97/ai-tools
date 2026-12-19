@@ -76,45 +76,36 @@
       </div>
 
       <div class="option-grid">
-        <label class="field">
+        <div class="field">
           <span>زبان خواننده</span>
-          <select v-model="languageCode" :disabled="isBusy">
-            <option
-              v-for="item in LANGUAGES"
-              :key="item.label"
-              :value="item.code"
-            >
-              {{ item.label }}
-            </option>
-          </select>
-        </label>
-        <label class="field">
+          <AppSelect
+            v-model="languageCode"
+            aria-label="زبان خواننده"
+            :disabled="isBusy"
+            :options="LANGUAGES.map((item) => ({ value: item.code, label: item.label }))"
+          />
+        </div>
+        <div class="field">
           <span>مدل تشخیص</span>
-          <select v-model="modelId" :disabled="isBusy">
-            <option
-              v-for="item in WHISPER_MODELS"
-              :key="item.id"
-              :value="item.id"
-            >
-              {{ item.label }}
-            </option>
-          </select>
-        </label>
+          <AppSelect
+            v-model="modelId"
+            aria-label="مدل تشخیص"
+            :disabled="isBusy"
+            :options="WHISPER_MODELS.map((item) => ({ value: item.id, label: item.label }))"
+          />
+        </div>
       </div>
 
       <div class="option-grid">
-        <label class="field">
+        <div class="field">
           <span>حالت اجرا</span>
-          <select v-model="profile" :disabled="isBusy">
-            <option
-              v-for="item in EXECUTION_PROFILES"
-              :key="item.id"
-              :value="item.id"
-            >
-              {{ item.label }}
-            </option>
-          </select>
-        </label>
+          <AppSelect
+            v-model="profile"
+            aria-label="حالت اجرا"
+            :disabled="isBusy"
+            :options="EXECUTION_PROFILES.map((item) => ({ value: item.id, label: item.label }))"
+          />
+        </div>
       </div>
 
       <button
@@ -196,27 +187,27 @@
       </div>
 
       <div class="option-grid">
-        <label class="field">
+        <div class="field">
           <span>اندازه</span>
-          <select v-model="sizePresetId" :disabled="isBusy">
-            <option
-              v-for="item in SIZE_PRESETS"
-              :key="item.id"
-              :value="item.id"
-            >
-              {{ item.label }}
-            </option>
-            <option value="custom">دلخواه</option>
-          </select>
-        </label>
-        <label class="field">
+          <AppSelect
+            v-model="sizePresetId"
+            aria-label="اندازه"
+            :disabled="isBusy"
+            :options="[
+              ...SIZE_PRESETS.map((item) => ({ value: item.id, label: item.label })),
+              { value: 'custom', label: 'دلخواه' },
+            ]"
+          />
+        </div>
+        <div class="field">
           <span>نرخ فریم (حداکثر {{ MAX_FPS }})</span>
-          <select v-model.number="fps" :disabled="isBusy">
-            <option v-for="item in FPS_OPTIONS" :key="item" :value="item">
-              {{ item }} fps
-            </option>
-          </select>
-        </label>
+          <AppSelect
+            v-model="fps"
+            aria-label="نرخ فریم"
+            :disabled="isBusy"
+            :options="FPS_OPTIONS.map((item) => ({ value: item, label: `${item} fps` }))"
+          />
+        </div>
       </div>
 
       <div v-if="sizePresetId === 'custom'" class="option-grid">
@@ -245,29 +236,27 @@
       </div>
 
       <div class="option-grid">
-        <label class="field">
+        <div class="field">
           <span>فونت</span>
-          <select v-model="fontId" :disabled="isBusy">
-            <option
-              v-for="item in FONT_OPTIONS"
-              :key="item.id"
-              :value="item.id"
-            >
-              {{ item.label }}
-            </option>
-            <option v-if="customFontFamily" value="custom">
-              فونت آپلودشده
-            </option>
-          </select>
-        </label>
-        <label class="field">
+          <AppSelect
+            v-model="fontId"
+            aria-label="فونت"
+            :disabled="isBusy"
+            :options="[
+              ...FONT_OPTIONS.map((item) => ({ value: item.id, label: item.label })),
+              ...(customFontFamily ? [{ value: 'custom', label: 'فونت آپلودشده' }] : []),
+            ]"
+          />
+        </div>
+        <div class="field">
           <span>ضخامت</span>
-          <select v-model.number="fontWeight" :disabled="isBusy">
-            <option v-for="item in availableWeights" :key="item" :value="item">
-              {{ item }}
-            </option>
-          </select>
-        </label>
+          <AppSelect
+            v-model="fontWeight"
+            aria-label="ضخامت"
+            :disabled="isBusy"
+            :options="availableWeights.map((item) => ({ value: item, label: String(item) }))"
+          />
+        </div>
       </div>
 
       <div class="option-grid">
@@ -294,16 +283,21 @@
       </div>
 
       <div class="option-grid">
-        <label class="field">
+        <div class="field">
           <span>انیمیشن نوشتن متن</span>
-          <select v-model="animation" :disabled="isBusy">
-            <option value="karaoke">کاراکه (رنگ‌شدن کلمه‌ها)</option>
-            <option value="typewriter">تایپی (حرف‌به‌حرف)</option>
-            <option value="fade">محو شدن</option>
-            <option value="slide">لغزش از پایین</option>
-            <option value="none">بدون انیمیشن</option>
-          </select>
-        </label>
+          <AppSelect
+            v-model="animation"
+            aria-label="انیمیشن نوشتن متن"
+            :disabled="isBusy"
+            :options="[
+              { value: 'karaoke', label: 'کاراکه (رنگ‌شدن کلمه‌ها)' },
+              { value: 'typewriter', label: 'تایپی (حرف‌به‌حرف)' },
+              { value: 'fade', label: 'محو شدن' },
+              { value: 'slide', label: 'لغزش از پایین' },
+              { value: 'none', label: 'بدون انیمیشن' },
+            ]"
+          />
+        </div>
         <div class="field">
           <span>رنگ‌ها</span>
           <div class="color-row">
@@ -333,14 +327,19 @@
       </label>
 
       <div class="option-grid">
-        <label class="field">
+        <div class="field">
           <span>پس‌زمینه</span>
-          <select v-model="backgroundKind" :disabled="isBusy">
-            <option value="gradient">گرادیان</option>
-            <option value="solid">رنگ ساده</option>
-            <option value="image">تصویر</option>
-          </select>
-        </label>
+          <AppSelect
+            v-model="backgroundKind"
+            aria-label="پس‌زمینه"
+            :disabled="isBusy"
+            :options="[
+              { value: 'gradient', label: 'گرادیان' },
+              { value: 'solid', label: 'رنگ ساده' },
+              { value: 'image', label: 'تصویر' },
+            ]"
+          />
+        </div>
 
         <div v-if="backgroundKind === 'solid'" class="field">
           <span>رنگ پس‌زمینه</span>
@@ -481,6 +480,7 @@ import {
   shallowRef,
   watch,
 } from "vue";
+import AppSelect from "@/components/AppSelect.vue";
 import { fontLoader } from "@/lib/video/fontLoader";
 import { LyricFrameRenderer } from "@/lib/video/lyricRenderer";
 import {
@@ -1094,7 +1094,7 @@ function tickPreview(): void {
 
 function onExportProgress(phase: string, fraction: number): void {
   if (phase === "prepare") {
-    exportStatus.value = "بررسی انکودرهای مرورگر...";
+    exportStatus.value = "بررسی انکودرهای سیستم...";
   } else if (phase === "render") {
     exportStatus.value = `در حال رندر فریم‌ها... ${Math.round(fraction * 100)}٪ (تب را باز نگه دارید)`;
     exportPercent.value = fraction * 100;
@@ -1142,7 +1142,7 @@ async function exportVideo(): Promise<void> {
     exportStatus.value =
       result.videoCodec === "avc" && result.audioCodec === "aac"
         ? "ویدئو آماده است."
-        : "ویدئو آماده است؛ ولی مرورگر شما H.264/AAC ندارد و ممکن است اینستاگرام آن را نپذیرد.";
+        : "ویدئو آماده است؛ ولی سیستم شما H.264/AAC ندارد و ممکن است اینستاگرام آن را نپذیرد.";
   } catch (error) {
     exportFailed.value = !(error instanceof ExportCancelledError);
     exportStatus.value = (error as Error).message;
@@ -1211,16 +1211,20 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .lyric-panel {
-  margin-top: 6px;
+  margin-top: 10px;
+  max-width: 960px;
+  margin-inline: auto;
 }
 
 .card {
-  margin-bottom: 13px;
-  padding: 15px;
+  margin-bottom: 14px;
+  padding: 18px;
   background: var(--lp-card-bg);
   border: 1px solid var(--lp-card-border);
-  border-radius: 16px;
+  border-radius: 20px;
   box-shadow: var(--lp-card-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition: background-color 0.2s, border-color 0.2s;
 }
 
@@ -1229,42 +1233,46 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .section-heading strong {
   color: var(--lp-text-main);
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .pill {
-  padding: 3px 9px;
+  padding: 4px 10px;
   color: var(--lp-pill-color);
   background: var(--lp-pill-bg);
   border-radius: 99px;
   font-size: 10px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .audio {
   width: 100%;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+  border-radius: 12px;
 }
 
 .option-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .field {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   color: var(--lp-text-muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .field.align-end {
@@ -1275,21 +1283,24 @@ onBeforeUnmount(() => {
 .field input[type="number"],
 .field textarea {
   width: 100%;
-  padding: 9px 10px;
+  padding: 10px 12px;
   color: var(--lp-input-text);
   background: var(--lp-input-bg);
   border: 1px solid var(--lp-input-border);
-  border-radius: 9px;
+  border-radius: 12px;
   font: inherit;
-  font-size: 12px;
-  transition: border-color 0.2s, background-color 0.2s;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 44px;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
 
 .field select:focus-visible,
 .field input[type="number"]:focus-visible,
 .field textarea:focus-visible {
-  outline: 2px solid var(--lp-accent);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--lp-accent);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
 }
 
 .field select option {
@@ -1299,7 +1310,7 @@ onBeforeUnmount(() => {
 
 .field input[type="file"] {
   color: var(--lp-text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .field input[type="range"],
@@ -1315,27 +1326,27 @@ onBeforeUnmount(() => {
 }
 
 .lyrics-field {
-  margin: 12px 0 10px;
+  margin: 14px 0 12px;
 }
 
 .lyrics-field textarea {
-  min-height: 150px;
-  line-height: 1.9;
+  min-height: 170px;
+  line-height: 2;
   resize: vertical;
 }
 
 .color-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .color-row input[type="color"] {
-  width: 44px;
-  height: 34px;
-  padding: 2px;
+  width: 48px;
+  height: 40px;
+  padding: 3px;
   background: var(--lp-input-bg);
   border: 1px solid var(--lp-input-border);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
 }
 
@@ -1343,22 +1354,23 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 36px;
   padding: 6px 0;
   color: var(--lp-text-main);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .toggle-row input {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   accent-color: var(--lp-accent);
 }
 
 .button-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 8px;
+  gap: 10px;
 }
 
 .primary-button,
@@ -1366,23 +1378,29 @@ onBeforeUnmount(() => {
 .ghost-button,
 .download-button {
   width: 100%;
-  padding: 11px 14px;
+  min-height: 46px;
+  padding: 12px 16px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 13px;
   font: inherit;
-  font-size: 12px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.2s, background-color 0.2s, border-color 0.2s;
+  transition:
+    opacity 0.2s,
+    transform 0.15s,
+    box-shadow 0.2s,
+    border-color 0.2s;
 }
 
 .primary-button {
   color: var(--lp-btn-primary-text);
   background: var(--lp-btn-primary-bg);
+  box-shadow: 0 14px 28px -12px rgba(5, 150, 105, 0.55);
 }
 
 .secondary-button {
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--lp-btn-secondary-text);
   background: var(--lp-btn-secondary-bg);
   border: 1px solid var(--lp-btn-secondary-border);
@@ -1395,7 +1413,7 @@ onBeforeUnmount(() => {
 }
 
 .download-button {
-  margin-top: 10px;
+  margin-top: 12px;
   color: var(--lp-btn-download-text);
   background: var(--lp-btn-download-bg);
 }
@@ -1404,18 +1422,36 @@ onBeforeUnmount(() => {
   opacity: 0.9;
 }
 
+.primary-button:active:not(:disabled),
+.secondary-button:active:not(:disabled),
+.ghost-button:active:not(:disabled),
+.download-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+.ghost-button:focus-visible,
+.download-button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--app-bg),
+    0 0 0 4px var(--lp-accent);
+}
+
 .primary-button:disabled,
 .secondary-button:disabled,
 .ghost-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .note {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   color: var(--lp-text-muted);
-  font-size: 10px;
-  line-height: 1.8;
+  font-size: 11px;
+  line-height: 1.9;
 }
 
 .note.warn {
@@ -1423,11 +1459,11 @@ onBeforeUnmount(() => {
 }
 
 .status-block {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .progress-track {
-  height: 7px;
+  height: 8px;
   overflow: hidden;
   background: var(--lp-progress-track);
   border-radius: 99px;
@@ -1455,15 +1491,15 @@ onBeforeUnmount(() => {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 55vh;
-  margin: 0 auto 12px;
+  max-height: 60vh;
+  margin: 0 auto 14px;
   background: #000;
   border: 1px solid var(--lp-card-border);
-  border-radius: 12px;
+  border-radius: 16px;
 }
 
 .result {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .result-video {
@@ -1474,10 +1510,18 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   background: #000;
   border: 1px solid var(--lp-card-border);
-  border-radius: 12px;
+  border-radius: 16px;
 }
 
-@media (min-width: 480px) {
+@media (max-width: 640px) {
+  .field select,
+  .field input[type="number"],
+  .field textarea {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 560px) {
   .option-grid {
     grid-template-columns: 1fr 1fr;
   }

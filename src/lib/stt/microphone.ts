@@ -28,7 +28,7 @@ function closeHandle(handle: MicHandle | null): void {
 
 async function openMic(raw: boolean, onChunk: (chunk: Float32Array) => void): Promise<MicHandle> {
   if (!navigator.mediaDevices?.getUserMedia) {
-    throw new Error('مرورگر شما از ضبط میکروفون پشتیبانی نمی‌کند یا صفحه در محیط امن باز نشده است.');
+    throw new Error('سیستم شما از ضبط میکروفون پشتیبانی نمی‌کند یا صفحه در محیط امن باز نشده است.');
   }
 
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -100,11 +100,11 @@ export class MicrophoneCapture {
               return;
             }
             this.handle = next;
-            onNotice?.('صدای خام میکروفون دریافت نشد؛ ضبط با پردازش پیش‌فرض مرورگر ادامه پیدا کرد.');
+            onNotice?.('صدای خام میکروفون دریافت نشد؛ ضبط با پردازش پیش‌فرض سیستم ادامه پیدا کرد.');
           })
           .catch(() => {
             if (this.stopped || session !== this.session) return;
-            onNotice?.('ورودی میکروفون با پردازش مرورگر هم در دسترس نیست.');
+            onNotice?.('ورودی میکروفون با پردازش سیستم هم در دسترس نیست.');
           });
         return;
       }

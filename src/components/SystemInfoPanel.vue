@@ -8,9 +8,9 @@ const minutes = ref(4)
 
 const PROBLEM_TEXT: Record<GpuProblem, string> = {
   'insecure-context': 'صفحه روی HTTPS یا localhost باز نشده است.',
-  'api-missing': 'این مرورگر WebGPU ندارد یا غیرفعال است.',
-  'no-adapter': 'مرورگر هیچ کارت گرافیکی برای WebGPU پیدا نکرد.',
-  'software-adapter': 'مرورگر فقط یک GPU نرم‌افزاری (شبیه‌سازی‌شده روی CPU) می‌بیند.',
+  'api-missing': 'این سیستم WebGPU ندارد یا غیرفعال است.',
+  'no-adapter': 'سیستم هیچ کارت گرافیکی برای WebGPU پیدا نکرد.',
+  'software-adapter': 'سیستم فقط یک GPU نرم‌افزاری (شبیه‌سازی‌شده روی CPU) می‌بیند.',
   error: 'دسترسی به WebGPU با خطا روبه‌رو شد.',
 }
 
@@ -27,8 +27,8 @@ function estimateText(tool: ToolId): string {
   if (seconds === null) return 'هنوز اجرایی ثبت نشده است.'
   const factor = performanceLog.speedFactor(tool) ?? 0
   const rounded = Math.max(1, Math.round(seconds))
-  const text = rounded >= 60 
-    ? `${Math.floor(rounded / 60)} دقیقه و ${rounded % 60} ثانیه` 
+  const text = rounded >= 60
+    ? `${Math.floor(rounded / 60)} دقیقه و ${rounded % 60} ثانیه`
     : `${rounded} ثانیه`
   return `حدود ${text} (${factor.toFixed(2)}× از ${performanceLog.sampleCount(tool)} اجرا)`
 }
@@ -39,142 +39,164 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div v-if="report" class="space-y-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-    <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">
-      مشخصات سیستم و شتاب‌دهی
-    </h2>
+  <div v-if="report" class="card space-y-5 p-5 sm:p-6">
+    <div class="flex items-center gap-3">
+      <span class="icon-tile tile-sky h-10 w-10 rounded-xl">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M8.25 3v1.5M4.5 8.25H3m1.5 0h1.5m10.5 0h1.5m-1.5 0h-1.5m-10.5 0v1.5m0 0v1.5m0 4.5H3m1.5 7.5v-1.5m0 0v-1.5m15 0v1.5m0 0H21m-1.5 0h-1.5m1.5-4.5H21M6 18.75h.008v.008H6v-.008zm0-4.5h.008v.008H6v-.008zm0-4.5h.008v.008H6V9.75zm12 9h.008v.008H18v-.008zm0-4.5h.008v.008H18v-.008zm0-4.5h.008v.008H18V9.75z"
+          />
+        </svg>
+      </span>
+      <h2 class="text-base font-bold sm:text-lg">مشخصات سیستم و شتاب‌دهی</h2>
+    </div>
 
-    <dl class="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 sm:gap-x-6 sm:gap-y-2.5">
-      <div class="flex items-baseline justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
+    <dl class="grid grid-cols-1 gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+      <div class="flex items-baseline justify-between gap-2 border-b border-slate-200/70 py-2.5 dark:border-white/5">
         <dt class="text-slate-500 dark:text-slate-400">هسته پردازنده (منطقی)</dt>
-        <dd dir="ltr" class="font-medium">{{ report.cores ?? 'نامشخص' }}</dd>
+        <dd dir="ltr" class="font-semibold text-slate-700 dark:text-slate-200">{{ report.cores ?? 'نامشخص' }}</dd>
       </div>
-      <div class="flex items-baseline justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
+      <div class="flex items-baseline justify-between gap-2 border-b border-slate-200/70 py-2.5 dark:border-white/5">
         <dt class="text-slate-500 dark:text-slate-400">حافظه تقریبی</dt>
-        <dd dir="ltr" class="font-medium">
+        <dd dir="ltr" class="font-semibold text-slate-700 dark:text-slate-200">
           {{ report.memoryGb ? report.memoryGb + ' GB' : 'گزارش نمی‌شود' }}
         </dd>
       </div>
-      <div class="col-span-1 flex flex-col gap-1 border-b border-slate-100 pb-1.5 dark:border-slate-800 sm:col-span-2">
+      <div class="col-span-1 flex flex-col gap-1 border-b border-slate-200/70 py-2.5 dark:border-white/5 sm:col-span-2">
         <dt class="text-slate-500 dark:text-slate-400">کارت گرافیک</dt>
-        <dd dir="ltr" class="break-all text-sm font-medium">{{ gpuName }}</dd>
+        <dd dir="ltr" class="break-all text-sm font-semibold text-slate-700 dark:text-slate-200">{{ gpuName }}</dd>
       </div>
-      <div class="flex items-baseline justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
+      <div class="flex items-baseline justify-between gap-2 border-b border-slate-200/70 py-2.5 dark:border-white/5">
         <dt class="text-slate-500 dark:text-slate-400">WebGPU</dt>
-        <dd :class="report.gpu.usable ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+        <dd
+          class="font-semibold"
+          :class="report.gpu.usable ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'"
+        >
           {{ report.gpu.usable ? 'فعال' : 'در دسترس نیست' }}
         </dd>
       </div>
-      <div class="flex items-baseline justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
+      <div class="flex items-baseline justify-between gap-2 border-b border-slate-200/70 py-2.5 dark:border-white/5">
         <dt class="text-slate-500 dark:text-slate-400">چندنخی WASM</dt>
-        <dd>{{ report.crossOriginIsolated ? 'فعال' : 'غیرفعال' }}</dd>
+        <dd class="font-semibold">{{ report.crossOriginIsolated ? 'فعال' : 'غیرفعال' }}</dd>
       </div>
     </dl>
 
-    <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+    <div class="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-white/10">
       <table class="w-full text-sm">
-        <thead class="bg-slate-50 dark:bg-slate-800/50">
+        <thead class="bg-slate-50/80 text-xs dark:bg-white/5">
           <tr class="text-slate-500 dark:text-slate-400">
-            <th class="px-3 py-2.5 text-start font-medium">ابزار</th>
-            <th class="px-3 py-2.5 text-start font-medium">موتور اجرا</th>
+            <th class="px-4 py-3 text-start font-semibold">ابزار</th>
+            <th class="px-4 py-3 text-start font-semibold">موتور اجرا</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30">
-            <td class="px-3 py-3">جداسازی صدا</td>
-            <td class="px-3 py-3 font-medium">{{ splitterEngine }}</td>
+        <tbody class="divide-y divide-slate-200/80 dark:divide-white/5">
+          <tr>
+            <td class="px-4 py-3">جداسازی صدا</td>
+            <td class="px-4 py-3 font-semibold">{{ splitterEngine }}</td>
           </tr>
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30">
-            <td class="px-3 py-3">تبدیل متن به گفتار</td>
-            <td class="px-3 py-3 font-medium">CPU (WASM)</td>
+          <tr>
+            <td class="px-4 py-3">تبدیل متن به گفتار</td>
+            <td class="px-4 py-3 font-semibold">CPU (WASM)</td>
           </tr>
         </tbody>
       </table>
     </div>
-    
-    <p class="text-xs text-slate-500 dark:text-slate-400">
+
+    <p class="field-hint">
       جداسازی صدا ابتدا WebGPU را امتحان می‌کند و در صورت نبودن به CPU برمی‌گردد. مدل گفتار فعلا همیشه روی CPU اجرا می‌شود.
     </p>
 
-    <div class="space-y-3 rounded-lg bg-slate-50 p-4 dark:bg-slate-800/50">
+    <div class="card-soft space-y-3 p-4">
       <label class="flex flex-wrap items-center gap-3">
-        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">مدت آهنگ (دقیقه)</span>
+        <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">مدت آهنگ (دقیقه)</span>
         <input
           v-model.number="minutes"
           type="number"
           min="1"
           max="60"
-          class="w-24 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          class="input w-24 text-center"
         />
       </label>
       <div class="space-y-1.5">
         <p class="text-sm">
-          <span class="font-medium">جداسازی:</span> 
+          <span class="font-semibold">جداسازی:</span>
           <span class="text-slate-600 dark:text-slate-300">{{ estimateText('splitter') }}</span>
         </p>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
+        <p class="field-hint">
           این تخمین فقط از اجراهای قبلی خودِ شما روی همین دستگاه ساخته می‌شود. اولین اجرا به‌خاطر دانلود مدل کندتر است.
         </p>
       </div>
     </div>
 
-    <details v-if="!report.gpu.usable" class="group rounded-lg border border-amber-400 bg-amber-50 p-4 transition-all dark:border-amber-500/50 dark:bg-amber-950/20">
-      <summary class="cursor-pointer select-none text-sm font-medium text-amber-800 transition group-open:mb-3 dark:text-amber-300">
-        <span class="flex items-center gap-2">
-          <svg class="h-4 w-4 transition group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+    <details
+      v-if="!report.gpu.usable"
+      class="callout callout-warn group space-y-3"
+    >
+      <summary class="cursor-pointer list-none select-none font-semibold">
+        <span class="flex items-start gap-2">
+          <svg
+            class="mt-1 h-4 w-4 shrink-0 transition-transform group-open:rotate-90"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
           </svg>
           GPU استفاده نمی‌شود: {{ report.gpu.problem ? PROBLEM_TEXT[report.gpu.problem] : '' }}
         </span>
       </summary>
-      <ol class="space-y-2.5 text-sm text-amber-900 dark:text-amber-200">
+      <ol class="space-y-2.5 text-xs leading-6 sm:text-sm">
         <li class="flex gap-2">
-          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200 font-bold text-amber-800 dark:bg-amber-800 dark:text-amber-200">1</span>
-          <span>مرورگر را به‌روز کنید: Chrome ۱۱۳+ (اندروید: ۱۲۱+ با اندروید ۱۲+).</span>
+          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-800/60 dark:text-amber-100">1</span>
+          <span>سیستم را به‌روز کنید: Chrome ۱۱۳+ (اندروید: ۱۲۱+ با اندروید ۱۲+).</span>
         </li>
         <li class="flex gap-2">
-          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200 font-bold text-amber-800 dark:bg-amber-800 dark:text-amber-200">2</span>
+          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-800/60 dark:text-amber-100">2</span>
           <span>
-            در Chrome به 
-            <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs dark:bg-amber-900/50">chrome://settings/system</code>
+            در Chrome به
+            <code class="rounded-md bg-amber-100/80 px-1.5 py-0.5 font-mono text-[11px] dark:bg-amber-900/50">chrome://settings/system</code>
             بروید و «Use graphics acceleration» را روشن کنید.
           </span>
         </li>
         <li class="flex gap-2">
-          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200 font-bold text-amber-800 dark:bg-amber-800 dark:text-amber-200">3</span>
+          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-800/60 dark:text-amber-100">3</span>
           <span>
-            صفحه 
-            <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs dark:bg-amber-900/50">chrome://gpu</code>
+            صفحه
+            <code class="rounded-md bg-amber-100/80 px-1.5 py-0.5 font-mono text-[11px] dark:bg-amber-900/50">chrome://gpu</code>
             را بررسی کنید. اگر «disabled via blocklist» بود، پرچم
-            <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs dark:bg-amber-900/50">chrome://flags/#enable-unsafe-webgpu</code>
+            <code class="rounded-md bg-amber-100/80 px-1.5 py-0.5 font-mono text-[11px] dark:bg-amber-900/50">chrome://flags/#enable-unsafe-webgpu</code>
             را فعال کنید.
           </span>
         </li>
         <li class="flex gap-2">
-          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200 font-bold text-amber-800 dark:bg-amber-800 dark:text-amber-200">4</span>
+          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-800/60 dark:text-amber-100">4</span>
           <span>
-            پرچم 
-            <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs dark:bg-amber-900/50">chrome://flags/#ignore-gpu-blocklist</code>
+            پرچم
+            <code class="rounded-md bg-amber-100/80 px-1.5 py-0.5 font-mono text-[11px] dark:bg-amber-900/50">chrome://flags/#ignore-gpu-blocklist</code>
             را فعال کنید. در لینوکس پرچم
-            <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs dark:bg-amber-900/50">chrome://flags/#enable-vulkan</code>
+            <code class="rounded-md bg-amber-100/80 px-1.5 py-0.5 font-mono text-[11px] dark:bg-amber-900/50">chrome://flags/#enable-vulkan</code>
             هم لازم است.
           </span>
         </li>
         <li class="flex gap-2">
-          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200 font-bold text-amber-800 dark:bg-amber-800 dark:text-amber-200">5</span>
+          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-800/60 dark:text-amber-100">5</span>
           <span>درایور کارت گرافیک را به‌روز کنید.</span>
         </li>
         <li class="flex gap-2">
-          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200 font-bold text-amber-800 dark:bg-amber-800 dark:text-amber-200">6</span>
+          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-800/60 dark:text-amber-100">6</span>
           <span>
-            Firefox: در 
-            <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs dark:bg-amber-900/50">about:config</code>
-            مقدار <code class="font-mono text-xs">dom.webgpu.enabled</code> را true کنید.
+            Firefox: در
+            <code class="rounded-md bg-amber-100/80 px-1.5 py-0.5 font-mono text-[11px] dark:bg-amber-900/50">about:config</code>
+            مقدار <code class="font-mono text-[11px]">dom.webgpu.enabled</code> را true کنید.
           </span>
         </li>
         <li class="flex gap-2">
-          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200 font-bold text-amber-800 dark:bg-amber-800 dark:text-amber-200">7</span>
-          <span>در لپ‌تاپ دو کارت گرافیک، مرورگر را روی کارت قوی‌تر بگذارید.</span>
+          <span class="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-amber-200/80 text-[11px] font-bold text-amber-900 dark:bg-amber-800/60 dark:text-amber-100">7</span>
+          <span>در لپ‌تاپ دو کارت گرافیک، سیستم را روی کارت قوی‌تر بگذارید.</span>
         </li>
       </ol>
     </details>

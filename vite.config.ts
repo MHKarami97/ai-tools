@@ -87,7 +87,7 @@ export default defineConfig({
       manifest: {
         name: "ابزارهای هوش مصنوعی آفلاین",
         short_name: "AI Tools",
-        description: "تبدیل متن به گفتار فارسی، تبدیل ویس به متن و جداسازی صدا، کاملا در مرورگر",
+        description: "تبدیل متن به گفتار فارسی، تبدیل ویس به متن و جداسازی صدا، کاملا در سیستم",
         lang: "fa",
         dir: "rtl",
         display: "standalone",

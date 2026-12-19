@@ -53,26 +53,33 @@
       </label>
 
       <div class="option-grid">
-        <label class="field">
+        <div class="field">
           <span>حساسیت</span>
-          <select v-model="sensitivity" :disabled="isBusy || !isTrimEnabled">
-            <option value="gentle">ملایم (فقط سکوت کامل)</option>
-            <option value="balanced">متوسط (پیشنهادی)</option>
-            <option value="aggressive">تهاجمی (نشتی صدا هم حذف شود)</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>حداقل طول سکوت برای حذف</span>
-          <select
-            v-model.number="minSilenceSeconds"
+          <AppSelect
+            v-model="sensitivity"
+            aria-label="حساسیت"
             :disabled="isBusy || !isTrimEnabled"
-          >
-            <option :value="0.5">۰٫۵ ثانیه</option>
-            <option :value="1">۱ ثانیه (پیشنهادی)</option>
-            <option :value="2">۲ ثانیه</option>
-            <option :value="3">۳ ثانیه</option>
-          </select>
-        </label>
+            :options="[
+              { value: 'gentle', label: 'ملایم (فقط سکوت کامل)' },
+              { value: 'balanced', label: 'متوسط (پیشنهادی)' },
+              { value: 'aggressive', label: 'تهاجمی (نشتی صدا هم حذف شود)' },
+            ]"
+          />
+        </div>
+        <div class="field">
+          <span>حداقل طول سکوت برای حذف</span>
+          <AppSelect
+            v-model="minSilenceSeconds"
+            aria-label="حداقل طول سکوت برای حذف"
+            :disabled="isBusy || !isTrimEnabled"
+            :options="[
+              { value: 0.5, label: '۰٫۵ ثانیه' },
+              { value: 1, label: '۱ ثانیه (پیشنهادی)' },
+              { value: 2, label: '۲ ثانیه' },
+              { value: 3, label: '۳ ثانیه' },
+            ]"
+          />
+        </div>
       </div>
     </div>
 
@@ -204,7 +211,7 @@
     </section>
 
     <p class="footer-note">
-      مدل در اولین اجرا دانلود می‌شود و در مرورگر کش می‌ماند.
+      مدل در اولین اجرا دانلود می‌شود و در سیستم کش می‌ماند.
     </p>
   </div>
 </template>
@@ -212,6 +219,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import AppSelect from "@/components/AppSelect.vue";
 import {
   SplitterClient,
   downloadBlob,
@@ -772,38 +780,38 @@ watch(
 
 <style scoped>
 .splitter-panel {
-  max-width: 520px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 20px 16px 24px;
+  padding: 8px 0 24px;
 }
 
 .hero {
   display: flex;
   align-items: center;
-  gap: 13px;
-  margin-bottom: 18px;
+  gap: 14px;
+  margin-bottom: 22px;
 }
 
 .brand-mark {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 52px;
+  height: 52px;
   place-items: center;
   flex: 0 0 auto;
-  color: #071d1a;
-  background: linear-gradient(135deg, #63d6b3, #82a9ff);
-  border-radius: 14px;
-  box-shadow: 0 8px 22px rgba(69, 215, 173, 0.2);
-  font-size: 25px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #059669, #0d9488 50%, #0284c7);
+  border-radius: 16px;
+  box-shadow: 0 14px 28px -12px rgba(5, 150, 105, 0.65);
+  font-size: 26px;
   font-weight: 800;
 }
 
 .eyebrow {
   margin: 0 0 4px;
   color: var(--sp-eyebrow);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 h1,
@@ -813,41 +821,46 @@ p {
 }
 
 h1 {
-  margin-bottom: 4px;
-  font-size: 19px;
-  letter-spacing: -0.02em;
+  margin-bottom: 6px;
   color: var(--sp-text-main);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
 }
 
 .subtitle {
   margin-bottom: 0;
   color: var(--sp-text-muted);
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.9;
 }
 
 .card {
-  margin-bottom: 13px;
-  padding: 15px;
+  margin-bottom: 14px;
+  padding: 18px;
   background: var(--sp-card-bg);
   border: 1px solid var(--sp-card-border);
-  border-radius: 16px;
+  border-radius: 20px;
   box-shadow: var(--sp-card-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition: background-color 0.2s, border-color 0.2s;
 }
 
 .file-drop {
   display: flex;
-  min-height: 148px;
+  min-height: 170px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   flex-direction: column;
-  padding: 16px;
+  padding: 20px;
   text-align: center;
   cursor: pointer;
   background: var(--sp-drop-bg);
-  border: 1px dashed var(--sp-drop-border);
-  border-radius: 13px;
+  border: 1.5px dashed var(--sp-drop-border);
+  border-radius: 16px;
   transition:
     border-color 0.2s,
     background 0.2s,
@@ -868,30 +881,31 @@ h1 {
 
 .upload-icon {
   color: var(--sp-accent);
-  font-size: 25px;
+  font-size: 30px;
   font-weight: 300;
 }
 
 .drop-title {
   color: var(--sp-text-main);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 750;
 }
 
 .drop-help {
   color: var(--sp-text-muted);
-  font-size: 10px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 .file-meta {
-  margin-top: 11px;
-  padding: 9px 11px;
+  margin-top: 12px;
+  padding: 10px 12px;
   color: var(--sp-text-muted);
   background: var(--sp-row-bg);
   border: 1px solid var(--sp-row-border);
-  border-radius: 9px;
-  font-size: 11px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.8;
   word-break: break-word;
 }
 
@@ -911,74 +925,81 @@ h1 {
 .status-row {
   margin-bottom: 10px;
   color: var(--sp-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .status-row strong,
 .section-heading strong {
   color: var(--sp-text-main);
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .section-heading {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .quality-pill {
-  padding: 3px 9px;
+  padding: 4px 10px;
   color: var(--sp-pill-color);
   background: var(--sp-pill-bg);
   border-radius: 99px;
   font-size: 10px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .toggle-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 0;
+  min-height: 36px;
+  padding: 6px 0;
   color: var(--sp-text-main);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .toggle-row input {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   accent-color: var(--sp-accent);
 }
 
 .option-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
-  margin-top: 8px;
+  gap: 12px;
+  margin-top: 10px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   color: var(--sp-text-muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .field select {
   width: 100%;
-  padding: 9px 10px;
+  padding: 10px 12px;
   color: var(--sp-input-text);
   background: var(--sp-input-bg);
   border: 1px solid var(--sp-input-border);
-  border-radius: 9px;
+  border-radius: 12px;
   font: inherit;
-  font-size: 12px;
-  transition: border-color 0.2s, background-color 0.2s;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 44px;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
 
 .field select:focus-visible {
-  outline: 2px solid var(--sp-accent);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--sp-accent);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
 }
 
 .field select option {
@@ -991,14 +1012,14 @@ h1 {
 }
 
 .option-note {
-  margin: 12px 0;
+  margin: 12px 0 0;
   color: var(--sp-text-muted);
-  font-size: 10px;
-  line-height: 1.7;
+  font-size: 11px;
+  line-height: 1.9;
 }
 
 .progress-track {
-  height: 7px;
+  height: 8px;
   overflow: hidden;
   background: var(--sp-progress-track);
   border-radius: 99px;
@@ -1014,55 +1035,76 @@ h1 {
 
 .status-detail {
   min-height: 31px;
-  margin: 9px 0 13px;
+  margin: 10px 0 14px;
   color: var(--sp-text-muted);
-  font-size: 10px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.8;
 }
 
 .primary-button,
 .secondary-button {
   width: 100%;
-  padding: 11px 14px;
+  min-height: 46px;
+  padding: 12px 16px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 13px;
   font: inherit;
-  font-size: 12px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.2s, background-color 0.2s, border-color 0.2s;
+  transition:
+    opacity 0.2s,
+    transform 0.15s,
+    box-shadow 0.2s,
+    border-color 0.2s;
 }
 
 .primary-button {
   color: var(--sp-btn-primary-text);
   background: var(--sp-btn-primary-bg);
+  box-shadow: 0 14px 28px -12px rgba(5, 150, 105, 0.55);
 }
 
 .secondary-button {
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--sp-btn-secondary-text);
   background: var(--sp-btn-secondary-bg);
   border: 1px solid var(--sp-btn-secondary-border);
+}
+
+.primary-button:active:not(:disabled),
+.secondary-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+.download-button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--app-bg),
+    0 0 0 4px var(--sp-accent);
 }
 
 .primary-button:disabled,
 .secondary-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .result-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 4px;
 }
 
 .result-row {
-  padding: 10px 12px;
+  padding: 12px 14px;
   background: var(--sp-row-bg);
   border: 1px solid var(--sp-row-border);
-  border-radius: 11px;
+  border-radius: 14px;
 }
 
 .result-row div {
@@ -1074,37 +1116,43 @@ h1 {
 
 .result-row strong {
   color: var(--sp-text-main);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .result-row span {
   color: var(--sp-text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .download-button {
   flex: 0 0 auto;
-  padding: 8px 14px;
+  min-height: 40px;
+  padding: 8px 16px;
   color: var(--sp-btn-download-text);
   background: var(--sp-btn-download-bg);
   border: 0;
-  border-radius: 9px;
+  border-radius: 11px;
   font: inherit;
-  font-size: 11px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: opacity 0.2s, transform 0.15s;
 }
 
 .download-button:hover {
   opacity: 0.9;
 }
 
+.download-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .footer-note {
   margin: 4px 0 0;
   color: var(--sp-text-muted);
-  font-size: 10px;
-  line-height: 1.7;
+  font-size: 11px;
+  line-height: 1.9;
   text-align: center;
 }
 
@@ -1115,7 +1163,7 @@ h1 {
 }
 
 .video-section {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 88px;
 }
 
 .video-lock {
@@ -1134,8 +1182,8 @@ h1 {
 .lock-steps {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 0 0 4px;
+  gap: 8px;
+  margin: 0 0 12px;
   padding: 0;
   list-style: none;
   counter-reset: step;
@@ -1144,28 +1192,66 @@ h1 {
 .lock-steps li {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 11px;
+  gap: 10px;
+  padding: 10px 12px;
   color: var(--sp-text-muted);
   background: var(--sp-row-bg);
   border: 1px solid var(--sp-row-border);
-  border-radius: 9px;
-  font-size: 11px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.7;
   opacity: 0.9;
   counter-increment: step;
 }
 
 .lock-steps li::before {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   flex: 0 0 auto;
   place-items: center;
   content: counter(step);
   color: var(--sp-pill-color);
   background: var(--sp-pill-bg);
   border-radius: 50%;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .field select {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .splitter-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .hero,
+  .video-section,
+  .footer-note {
+    grid-column: 1 / -1;
+  }
+
+  .hero {
+    margin-bottom: 4px;
+  }
+
+  .card {
+    margin-bottom: 0;
+  }
+
+  .video-section {
+    margin-top: 4px;
+  }
+
+  .footer-note {
+    margin-top: 4px;
+  }
 }
 </style>
