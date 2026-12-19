@@ -142,7 +142,7 @@
         <textarea
           v-model="lyricsText"
           rows="8"
-          dir="auto"
+          dir="rtl"
           spellcheck="false"
           :disabled="isBusy"
           placeholder="بعد از تشخیص، متن اینجا ظاهر می‌شود. می‌توانید خودتان هم متن را بنویسید."
@@ -1355,6 +1355,7 @@ onBeforeUnmount(() => {
 .lyrics-field textarea {
   min-height: 170px;
   line-height: 2;
+  text-align: right;
   resize: vertical;
 }
 
