@@ -1,6 +1,6 @@
 import type { TrimSensitivity } from '@/lib/audio/silenceTrimmer'
 import type { LyricWord, TimeRange } from '@/lib/lyrics/types'
-import type { ExecutionProfile } from '@/lib/stt/protocol'
+import type { ExecutionProfile, SttEngine, SttMode } from '@/lib/stt/protocol'
 import type { SynthesisMode } from '@/workers/protocol'
 
 export type LyricVideoDraft = {
@@ -60,4 +60,6 @@ export type SttEntryState = {
   sourceName: string
   fileBytes: number
   durationSeconds: number | null
+  engine?: SttEngine
+  mode?: SttMode
 }

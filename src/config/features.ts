@@ -31,7 +31,7 @@ export const features: readonly Feature[] = [
     path: '/stt',
     name: 'stt',
     label: 'تبدیل ویس به متن',
-    description: 'تبدیل ویس و فایل صوتی به متن فارسی',
+    description: 'تبدیل ویس به متن و دیکته زنده فارسی، سبک و آفلاین',
     showInNav: false,
     showInHome: true,
     load: () => import('@/pages/SttPage.vue'),

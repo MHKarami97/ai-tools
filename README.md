@@ -13,11 +13,14 @@
 - کل استنتاج در یک Web Worker انجام می‌شود تا رابط کاربری قفل نشود.
 
 ### تبدیل ویس به متن فارسی (STT)
-- تبدیل ویس و فایل صوتی به متن فارسی با مدل `Whisper Large v3 Turbo Persian` (نسخه ONNX مرورگری `mehrshadjavid/whisper-large-v3-turbo-persian-ONNX`، ساخته‌شده از مدل `givia/whisper-large-v3-turbo-persian`).
-- اجرای مدل با WebGPU (نسخه‌های q4f16/q4) و در صورت نبودن یا خطا، به‌صورت خودکار با WASM (نسخه q8).
-- ورودی MP3، WAV، M4A، OGG و FLAC؛ پردازش فایل‌های طولانی در پنجره‌های ۳۰ ثانیه‌ای با هم‌پوشانی.
-- خروجی متن قابل ویرایش، کپی و دانلود TXT، با نوار پیشرفت، امکان لغو و ذخیره در تاریخچه.
-- مدل فقط بار اول از Hugging Face دانلود و در کش مرورگر نگهداری می‌شود.
+- دو موتور تشخیص گفتار در مرورگر:
+  - **TinyASR فارسی (سبک، حدود ۳۶ مگابایت):** مناسب دستگاه‌های ضعیف و موبایل، بدون نیاز به WebGPU و با پشتیبانی از حالت چندنخی در WASM.
+  - **Whisper Large v3 Turbo Persian (حدود ۵۶۰ مگابایت):** دقیق‌تر، با مدل ONNX مرورگری `mehrshadjavid/whisper-large-v3-turbo-persian-ONNX` (ساخته‌شده از `givia/whisper-large-v3-turbo-persian`) و اجرای WebGPU (q4f16/q4) با بازگشت خودکار به WASM (q8).
+- تبدیل فایل صوتی (MP3، WAV، M4A، OGG، FLAC و…) به متن قابل ویرایش، کپی و دانلود TXT.
+- دیکته زنده با میکروفون: صحبت کنید و متن همان لحظه روی صفحه نوشته می‌شود؛ با توقف ضبط، متن نهایی قابل ویرایش و ذخیره در تاریخچه است.
+- نوار پیشرفت، نمایش وضعیت، امکان لغو عملیات و ذخیره/ادامه در تاریخچه.
+- مدل‌های TinyASR و Whisper فقط بار اول دانلود و در مرورگر (Cache API) کش می‌شوند تا اجرای بعدی آفلاین باشد.
+- TinyASR فقط از زبان فارسی پشتیبانی می‌کند؛ کد و مدل‌های آن از پروژه `dkaraush/tinyasr` با مجوز GPL-3.0 هستند.
 
 ### جداکننده صدا (Voice Splitter)
 - جداسازی صدای خواننده از موسیقی با مدل htdemucs و کتابخانه `demucs-web` (روی `onnxruntime-web`).
@@ -29,7 +32,7 @@
 
 ## حریم خصوصی
 - فایل‌های صوتی و متن‌ها هیچ‌جا ارسال نمی‌شوند و همه‌چیز روی دستگاه کاربر پردازش می‌شود.
-- تنها ترافیک شبکه، دانلود اولیه فایل‌های مدل (از Hugging Face) است.
+- تنها ترافیک شبکه، دانلود اولیه فایل‌های مدل (از Hugging Face و فایل‌های موتور TinyASR در مخزن پروژه) است.
 
 ## فناوری‌ها
 - Vue 3 + TypeScript + Vite
@@ -47,7 +50,7 @@ src/
   config/       تنظیمات برنامه
   lib/
     tts/        موتور TTS (engine، G2P، نرمال‌سازی، DSP، دانلود مدل)
-    stt/        کلاینت و پروتکل تبدیل ویس به متن
+    stt/        کلاینت، پروتکل و موتورهای تبدیل ویس به متن (Whisper و TinyASR) و ضبط میکروفون
     splitter/   کلاینت، تایپ‌ها و کش مدل جداکننده
     ort/        راه‌اندازی onnxruntime-web
     npz.ts      خواندن فایل‌های NPZ
@@ -81,6 +84,7 @@ npm run build
 | TTS | flow، encoder، decoder، وزن‌ها، sentencepiece، g2p (ONNX/NPZ) | Hugging Face (مسیر در `src/lib/tts/modelRegistry.ts`) | IndexedDB |
 | Splitter | htdemucs (ONNX) | آدرس پیش‌فرض `demucs-web` | IndexedDB |
 | تبدیل ویس به متن | Whisper Large v3 Turbo Persian (ONNX: q4f16/q4/q8) | `mehrshadjavid/whisper-large-v3-turbo-persian-ONNX` در Hugging Face | Cache API مرورگر (transformers.js) |
+| تبدیل ویس به متن | TinyASR فارسی (`fa.tzf.gz` حدود ۳۶ مگابایت، به‌صورت دو بخش `fa.tzf.gz.part1` و `fa.tzf.gz.part2` هر کدام زیر ۲۵ مگابایت) + Silero VAD + tinypar | `public/tinyasr` (برگرفته از `dkaraush/tinyasr`، مجوز GPL-3.0) | Cache API مرورگر (`tinyasr-assets-v1`) |
 
 - برای نمایش نوار پیشرفت و زمان تقریبی دانلود، حجم فایل‌های TTS در `modelRegistry.ts` تخمینی است و باید با حجم واقعی فایل‌ها هماهنگ شود.
 - پاک‌کردن کش از صفحه مربوط به هر ابزار یا از تنظیمات مرورگر ممکن است.
@@ -100,3 +104,4 @@ npm run build
 ## منابع
 - پروژه اولیه Voice Splitter: [MHKarami97/Voice-Splitter](https://github.com/MHKarami97/Voice-Splitter)
 - `demucs-web` و `onnxruntime-web` برای اجرای مدل‌ها در مرورگر
+- [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) برای تشخیص سبک گفتار فارسی (مجوز GPL-3.0؛ فایل مجوز در `public/tinyasr/LICENSE`)

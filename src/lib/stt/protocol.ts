@@ -1,6 +1,19 @@
 export const STT_MODEL_ID = 'mehrshadjavid/whisper-large-v3-turbo-persian-ONNX';
 export const STT_SAMPLE_RATE = 16000;
 
+export type SttEngine = 'whisper' | 'tinyasr';
+export type SttMode = 'file' | 'live';
+
+export interface SttEngineOption {
+  readonly id: SttEngine;
+  readonly label: string;
+}
+
+export const STT_ENGINES: readonly SttEngineOption[] = [
+  { id: 'tinyasr', label: 'سبک و سریع — TinyASR فارسی (حدود ۳۶ مگابایت)' },
+  { id: 'whisper', label: 'دقیق — Whisper Large v3 Turbo (حدود ۵۶۰ مگابایت)' },
+];
+
 export type ExecutionProfile = 'smooth' | 'balanced' | 'fast';
 
 export interface ExecutionProfileOption {

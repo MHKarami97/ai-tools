@@ -1,4 +1,5 @@
 import { clearCachedModel, getCachedModel, MODEL_CACHE_KEY } from '@/lib/splitter/modelCache'
+import { clearTinyAsrCache, listTinyAsrCache } from '@/lib/stt/tinyasrCache'
 import { clearTtsModels, listTtsModels } from '@/lib/tts/modelDownloader'
 
 export interface StoredModel {
@@ -47,6 +48,19 @@ class SplitterModelSource implements ModelSource {
   }
 }
 
+class TinyAsrModelSource implements ModelSource {
+  readonly id = 'tinyasr'
+  readonly label = 'مدل تبدیل گفتار به متن (TinyASR)'
+
+  list(): Promise<StoredModel[]> {
+    return listTinyAsrCache()
+  }
+
+  clear(): Promise<void> {
+    return clearTinyAsrCache()
+  }
+}
+
 export class ModelInventory {
   constructor(private readonly sources: readonly ModelSource[]) {}
 
@@ -69,4 +83,8 @@ export class ModelInventory {
   }
 }
 
-export const modelInventory = new ModelInventory([new TtsModelSource(), new SplitterModelSource()])
+export const modelInventory = new ModelInventory([
+  new TtsModelSource(),
+  new SplitterModelSource(),
+  new TinyAsrModelSource(),
+])
