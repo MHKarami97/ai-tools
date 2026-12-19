@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppSelect from '@/components/AppSelect.vue'
-import HistoryList from '@/components/HistoryList.vue'
+import ToolTabs from '@/components/ToolTabs.vue'
 import { decodeToMono } from '@/lib/audio/resample'
 import { formatBytes } from '@/lib/format'
 import type { SttEntryState } from '@/lib/history/entryStates'
@@ -628,8 +628,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="space-y-3">
-    <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <ToolTabs kind="stt" history-title="تاریخچه تبدیل ویس به متن" source-label="فایل صوتی">
+    <div class="space-y-3">
+      <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-start gap-3.5">
         <span class="icon-tile tile-sky mt-0.5">
           <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
@@ -1000,7 +1001,6 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </section>
-
-    <HistoryList kind="stt" title="تاریخچه تبدیل ویس به متن" source-label="فایل صوتی" />
-  </div>
+    </div>
+  </ToolTabs>
 </template>

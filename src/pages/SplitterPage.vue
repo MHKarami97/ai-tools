@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import HistoryList from '@/components/HistoryList.vue'
 import SplitterPanel from '@/components/SplitterPanel.vue'
+import ToolTabs from '@/components/ToolTabs.vue'
 </script>
 
 <template>
-  <SplitterPanel />
-  <HistoryList kind="splitter" title="تاریخچه جداسازی" source-label="فایل اصلی" />
+  <ToolTabs kind="splitter" history-title="تاریخچه جداسازی" source-label="فایل اصلی">
+    <SplitterPanel />
+  </ToolTabs>
 </template>

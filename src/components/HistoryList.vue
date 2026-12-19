@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { KIND_LABELS, STAGE_LABELS } from '@/lib/history/historyLabels'
 import { historySearch } from '@/lib/history/historySearch'
 import { historyStore, type HistoryKind, type HistorySummary } from '@/lib/history/historyStore'
 
 const SEARCH_DEBOUNCE_MS = 150
+const PAGE_SIZE = 10
 
 const props = withDefaults(
   defineProps<{
@@ -21,9 +22,38 @@ const entries = ref<HistorySummary[]>([])
 const query = ref('')
 const appliedQuery = ref('')
 const formatter = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' })
+const limit = ref(PAGE_SIZE)
+const sentinel = ref<HTMLElement | null>(null)
 let searchTimer: ReturnType<typeof setTimeout> | null = null
+let observer: IntersectionObserver | null = null
 
 const visible = computed(() => historySearch.filter(entries.value, appliedQuery.value))
+const paged = computed(() => visible.value.slice(0, limit.value))
+const hasMore = computed(() => visible.value.length > limit.value)
+
+function loadMore(): void {
+  if (!hasMore.value) return
+  limit.value += PAGE_SIZE
+  void nextTick(() => {
+    if (!hasMore.value || !sentinel.value) return
+    if (sentinel.value.getBoundingClientRect().top < window.innerHeight + 200) loadMore()
+  })
+}
+
+function observeSentinel(el: HTMLElement | null): void {
+  if (!observer) {
+    observer = new IntersectionObserver(
+      (items) => {
+        if (items.some((item) => item.isIntersecting)) loadMore()
+      },
+      { rootMargin: '200px 0px' },
+    )
+  }
+  if (el) observer.observe(el)
+  else observer.disconnect()
+}
+
+watch(sentinel, observeSentinel)
 
 async function refresh(): Promise<void> {
   entries.value = await historyStore.list(props.kind)
@@ -50,12 +80,23 @@ watch(query, (value) => {
   }, SEARCH_DEBOUNCE_MS)
 })
 
+watch(appliedQuery, () => {
+  limit.value = PAGE_SIZE
+})
+
 onMounted(refresh)
 onBeforeUnmount(() => {
   if (searchTimer !== null) clearTimeout(searchTimer)
+  observer?.disconnect()
 })
 watch(() => historyStore.version.value, refresh)
-watch(() => props.kind, refresh)
+watch(
+  () => props.kind,
+  () => {
+    limit.value = PAGE_SIZE
+    void refresh()
+  },
+)
 </script>
 
 <template>
@@ -129,7 +170,7 @@ watch(() => props.kind, refresh)
 
     <ul v-else class="space-y-3">
       <li
-        v-for="entry in visible"
+        v-for="entry in paged"
         :key="entry.id"
         class="card-soft space-y-3 p-4 transition duration-200 hover:border-emerald-300/70 dark:hover:border-emerald-400/20"
       >
@@ -183,5 +224,11 @@ watch(() => props.kind, refresh)
         </p>
       </li>
     </ul>
+
+    <div v-if="hasMore" ref="sentinel" class="flex justify-center pt-1">
+      <button type="button" class="btn btn-secondary btn-sm" @click="loadMore">
+        نمایش موارد بیشتر
+      </button>
+    </div>
   </section>
 </template>

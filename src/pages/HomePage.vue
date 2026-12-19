@@ -48,7 +48,7 @@ const defaultMeta: ToolMeta = {
 const trustChips = [
   'بدون آپلود فایل',
   'پردازش WebGPU و WASM',
-  'قابل نصب روی موبایل (PWA)',
+  'قابل نصب روی موبایل',
   'رایگان و متن‌باز',
 ]
 
