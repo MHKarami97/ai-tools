@@ -10,8 +10,8 @@ export interface SttEngineOption {
 }
 
 export const STT_ENGINES: readonly SttEngineOption[] = [
-  { id: 'tinyasr', label: 'سبک و سریع — TinyASR فارسی (حدود ۳۶ مگابایت)' },
-  { id: 'whisper', label: 'دقیق — Whisper Large v3 Turbo (حدود ۵۶۰ مگابایت)' },
+  { id: 'tinyasr', label: 'سبک و سریع — TinyASR فارسی' },
+  { id: 'whisper', label: 'دقیق — Whisper Large v3 Turbo' },
 ];
 
 export type ExecutionProfile = 'smooth' | 'balanced' | 'fast';
