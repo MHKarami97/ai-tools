@@ -46,6 +46,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/SplitterPage.vue'),
   },
   {
+    path: '/normalizer',
+    name: 'normalizer',
+    label: 'نرمال‌سازی متن فارسی',
+    description: 'اصلاح حروف، اعداد، نیم‌فاصله و علائم نگارشی متن فارسی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/NormalizerPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

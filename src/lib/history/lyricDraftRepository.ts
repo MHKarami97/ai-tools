@@ -10,7 +10,7 @@ export interface LoadedLyricDraft {
 
 export type LyricAssetSlot = 'background' | 'font'
 
-const STAGE_RANK: Readonly<Record<HistoryStage, number>> = {
+const STAGE_RANK: Partial<Readonly<Record<HistoryStage, number>>> = {
   separated: 0,
   synthesized: 0,
   transcribed: 0,
@@ -37,8 +37,9 @@ export class LyricDraftRepository {
   async save(entryId: number, draft: LyricVideoDraft, stage?: HistoryStage, video?: Blob): Promise<void> {
     const entry = await historyStore.get(entryId)
     if (!entry) return
-    const current = STAGE_RANK[entry.stage ?? 'separated']
-    const nextStage = stage && STAGE_RANK[stage] >= current ? stage : undefined
+    const current = STAGE_RANK[entry.stage ?? 'separated'] ?? 0
+    const nextRank = stage ? STAGE_RANK[stage] : undefined
+    const nextStage = stage && nextRank !== undefined && nextRank >= current ? stage : undefined
     await historyStore.update(entryId, { stage: nextStage, state: { video: draft } }, video ? { video } : {})
   }
 

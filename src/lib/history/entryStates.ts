@@ -63,3 +63,9 @@ export type SttEntryState = {
   engine?: SttEngine
   mode?: SttMode
 }
+
+export type NormalizerEntryState = {
+  input: string
+  output: string
+  options: Record<string, unknown>
+}

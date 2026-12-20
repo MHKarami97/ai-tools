@@ -6,6 +6,7 @@ import { modelInventory, type ModelGroup } from '@/lib/storage/modelInventory'
 import { estimateStorage, requestPersistentStorage, type StorageEstimateInfo } from '@/lib/storageEstimate'
 import SystemInfoPanel from '@/components/SystemInfoPanel.vue'
 import ThreadStatus from '@/components/ThreadStatus.vue'
+import ModelsPanel from '@/components/ModelsPanel.vue'
 
 type SettingsTab = 'system' | 'models' | 'storage'
 
@@ -117,6 +118,13 @@ onMounted(refresh)
         aria-labelledby="settings-tab-models"
         class="space-y-5"
       >
+        <ModelsPanel />
+
+        <div>
+          <span class="eyebrow">کش ابزارهای قبلی</span>
+          <h2 class="section-title mt-1">مدل‌ها و کش ذخیره‌شده</h2>
+        </div>
+
         <p
           v-if="!loading && groups.length === 0"
           class="card p-6 text-center text-sm text-slate-500 dark:text-slate-400"
