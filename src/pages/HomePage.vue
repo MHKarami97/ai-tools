@@ -72,6 +72,10 @@ const toolMeta: Record<string, ToolMeta> = {
       'M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5',
     ],
   },
+  classify: {
+    tile: 'tile-amber',
+    paths: ['M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+  },
   'lyric-video': {
     tile: 'tile-amber',
     paths: [

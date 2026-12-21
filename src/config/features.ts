@@ -109,6 +109,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/SimilarityPage.vue'),
   },
   {
+    path: '/classify',
+    name: 'classify',
+    label: 'دسته‌بندی متن بدون نمونه',
+    description: 'دسته‌بندی متن با برچسب‌های دلخواه بدون آموزش مدل',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/ClassifyPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',
