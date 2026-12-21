@@ -6,6 +6,7 @@ import PageStub from '@/components/PageStub.vue'
 import ToolTabs from '@/components/ToolTabs.vue'
 import type { SemanticSearchEntryState } from '@/lib/history/entryStates'
 import { historyStore } from '@/lib/history/historyStore'
+import { extractPdfText } from '@/lib/pdf/pdfText'
 import {
   buildSemanticIndex,
   clearSemanticIndex,
@@ -47,15 +48,27 @@ async function onFiles(event: Event): Promise<void> {
   if (!files.length) return
   const pieces: string[] = []
   for (const file of files) {
-    if (!/\.(txt|md|markdown|csv|json|srt|vtt)$/i.test(file.name) && !file.type.startsWith('text/')) {
-      errorMessage.value = `فرمت «${file.name}» برای استخراج متن پشتیبانی نمی‌شود (فعلاً TXT/MD/CSV/JSON/SRT).`
+    const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'
+    if (!isPdf && !/\.(txt|md|markdown|csv|json|srt|vtt)$/i.test(file.name) && !file.type.startsWith('text/')) {
+      errorMessage.value = `فرمت «${file.name}» برای استخراج متن پشتیبانی نمی‌شود (TXT/MD/CSV/JSON/SRT/VTT/PDF).`
       continue
     }
-    pieces.push(`### ${file.name}\n${await file.text()}`)
+    if (isPdf) {
+      progress.value = `در حال استخراج متن از «${file.name}»...`
+      try {
+        pieces.push(`### ${file.name}\n${await extractPdfText(file)}`)
+      } catch (error) {
+        errorMessage.value = `استخراج متن از «${file.name}» ناموفق بود: ${error instanceof Error ? error.message : String(error)}`
+      } finally {
+        progress.value = ''
+      }
+    } else {
+      pieces.push(`### ${file.name}\n${await file.text()}`)
+    }
   }
   documentsText.value = pieces.join('\n\n')
   documentName.value = files.map((file) => file.name).join('، ').slice(0, 80)
-  errorMessage.value = ''
+  if (!errorMessage.value) errorMessage.value = ''
 }
 
 async function buildIndex(): Promise<void> {
@@ -175,9 +188,9 @@ onMounted(() => {
               <h2 class="text-base font-bold">۱. ساخت ایندکس معنایی</h2>
               <span class="badge badge-muted">{{ indexInfo }}</span>
             </div>
-            <label class="label" for="semsearch-file">افزودن فایل متنی (TXT، MD، CSV، JSON، SRT)</label>
-            <input id="semsearch-file" type="file" multiple accept=".txt,.md,.markdown,.csv,.json,.srt,.vtt,text/*" class="file-input" @change="onFiles" />
-            <p class="field-hint">استخراج متن از PDF در این نسخه فعال نیست (نیازمند کتابخانه pdf.js است)؛ متن PDF را کپی و جای‌گذاری کنید.</p>
+            <label class="label" for="semsearch-file">افزودن فایل متنی یا PDF (TXT، MD، CSV، JSON، SRT، VTT، PDF)</label>
+            <input id="semsearch-file" type="file" multiple accept=".txt,.md,.markdown,.csv,.json,.srt,.vtt,.pdf,text/*,application/pdf" class="file-input" @change="onFiles" />
+            <p class="field-hint">متن فایل‌های متنی و PDF به‌صورت محلی روی دستگاه شما استخراج می‌شود. برای PDFهای اسکن‌شده از ابزار OCR استفاده کنید.</p>
             <label class="label" for="semsearch-docs">یا متن اسناد را جای‌گذاری کنید (هر سند را با یک خط «### نام سند» جدا کنید)</label>
             <textarea id="semsearch-docs" v-model="documentsText" dir="auto" rows="7" class="input min-h-40 resize-y leading-8" placeholder="### سند اول&#10;متن سند...&#10;&#10;### سند دوم&#10;متن سند..." />
             <div class="flex flex-wrap items-center gap-2">

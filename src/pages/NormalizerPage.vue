@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import PageStub from '@/components/PageStub.vue'
+import TextFileInput from '@/components/TextFileInput.vue'
 import ToolTabs from '@/components/ToolTabs.vue'
 import { historyStore } from '@/lib/history/historyStore'
 import type { NormalizerEntryState } from '@/lib/history/entryStates'
@@ -122,6 +123,7 @@ onMounted(() => void loadFromQuery())
             <label for="normalizer-input" class="label mb-0">متن ورودی</label>
             <button type="button" class="btn btn-ghost btn-sm" @click="reset">پاک‌کردن</button>
           </div>
+          <TextFileInput @loaded="(payload) => (input = payload.text)" />
           <textarea
             id="normalizer-input"
             v-model="input"

@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ModelGate from '@/components/ModelGate.vue'
 import PageStub from '@/components/PageStub.vue'
+import TextFileInput from '@/components/TextFileInput.vue'
 import ToolTabs from '@/components/ToolTabs.vue'
 import type { LlmEntryState } from '@/lib/history/entryStates'
 import { historyStore } from '@/lib/history/historyStore'
@@ -104,6 +105,7 @@ onBeforeUnmount(() => void client.terminate())
       <ModelGate model-id="qwen2.5-0.5b-instruct">
         <div class="space-y-5">
           <section class="card space-y-4 p-5 sm:p-6">
+            <TextFileInput @loaded="(payload) => (text = payload.text.slice(0, MAX_INPUT_CHARS))" />
             <label class="space-y-1.5" for="grammar-text">
               <span class="label">متن اصلی (حداکثر {{ MAX_INPUT_CHARS }} نویسه)</span>
               <textarea id="grammar-text" v-model="text" dir="auto" rows="8" :maxlength="MAX_INPUT_CHARS" class="input min-h-44 resize-y leading-8" placeholder="متن خود را اینجا بنویسید..." />

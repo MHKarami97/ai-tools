@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ModelGate from '@/components/ModelGate.vue'
 import PageStub from '@/components/PageStub.vue'
+import TextFileInput from '@/components/TextFileInput.vue'
 import ToolTabs from '@/components/ToolTabs.vue'
 import type { SimilarityEntryState } from '@/lib/history/entryStates'
 import { historyStore } from '@/lib/history/historyStore'
@@ -95,14 +96,20 @@ onMounted(() => void loadFromQuery())
         <div class="space-y-5">
           <section class="card space-y-4 p-5 sm:p-6">
             <div class="grid gap-4 md:grid-cols-2">
-              <label class="space-y-1.5">
-                <span class="label">متن اول</span>
-                <textarea v-model="textA" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن اول..." />
-              </label>
-              <label class="space-y-1.5">
-                <span class="label">متن دوم</span>
-                <textarea v-model="textB" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن دوم..." />
-              </label>
+              <div class="space-y-3">
+                <label class="space-y-1.5">
+                  <span class="label">متن اول</span>
+                  <textarea v-model="textA" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن اول..." />
+                </label>
+                <TextFileInput label="بارگذاری متن اول از فایل یا PDF" @loaded="(payload) => (textA = payload.text)" />
+              </div>
+              <div class="space-y-3">
+                <label class="space-y-1.5">
+                  <span class="label">متن دوم</span>
+                  <textarea v-model="textB" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن دوم..." />
+                </label>
+                <TextFileInput label="بارگذاری متن دوم از فایل یا PDF" @loaded="(payload) => (textB = payload.text)" />
+              </div>
             </div>
             <p v-if="errorMessage" role="alert" class="callout callout-error text-sm">{{ errorMessage }}</p>
             <button type="button" class="btn btn-primary" :disabled="busy" @click="compare">

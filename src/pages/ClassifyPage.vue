@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ModelGate from '@/components/ModelGate.vue'
 import PageStub from '@/components/PageStub.vue'
+import TextFileInput from '@/components/TextFileInput.vue'
 import ToolTabs from '@/components/ToolTabs.vue'
 import type { ClassificationEntryState } from '@/lib/history/entryStates'
 import { historyStore } from '@/lib/history/historyStore'
@@ -118,6 +119,7 @@ onMounted(() => void loadFromQuery())
                 <textarea v-model="labelsText" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="ورزش&#10;سیاست&#10;فناوری" />
               </label>
             </div>
+            <TextFileInput label="بارگذاری متن از فایل یا PDF" @loaded="(payload) => (text = payload.text)" />
             <p v-if="errorMessage" role="alert" class="callout callout-error text-sm">{{ errorMessage }}</p>
             <button type="button" class="btn btn-primary" :disabled="busy" @click="classify">
               {{ busy ? 'در حال دسته‌بندی...' : 'دسته‌بندی' }}

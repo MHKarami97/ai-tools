@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ModelGate from '@/components/ModelGate.vue'
 import PageStub from '@/components/PageStub.vue'
+import TextFileInput from '@/components/TextFileInput.vue'
 import ToolTabs from '@/components/ToolTabs.vue'
 import { historyStore } from '@/lib/history/historyStore'
 import type { SpellcheckEntryState } from '@/lib/history/entryStates'
@@ -116,6 +117,7 @@ onMounted(() => void loadFromQuery())
         <div class="space-y-5">
           <section class="card space-y-4 p-5 sm:p-6">
             <label for="spellcheck-input" class="label">متن برای بررسی</label>
+            <TextFileInput @loaded="(payload) => (input = payload.text)" />
             <textarea
               id="spellcheck-input"
               v-model="input"

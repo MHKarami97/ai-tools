@@ -8,6 +8,7 @@ import type { OcrEntryState } from '@/lib/history/entryStates'
 import { historyStore } from '@/lib/history/historyStore'
 import { BinaOcrClient } from '@/lib/ocr/binaClient'
 import type { OcrLine, OcrRecognitionResult } from '@/lib/ocr/types'
+import { renderPdfPages } from '@/lib/pdf/pdfText'
 
 const client = new BinaOcrClient()
 const route = useRoute()
@@ -25,6 +26,9 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 let sourceImage: { data: Uint8ClampedArray; width: number; height: number } | null = null
 let sourceData: ImageData | null = null
 let sourceBlob: Blob | null = null
+let pdfBlobs: Blob[] | null = null
+let previewLineCount = 0
+const MAX_PDF_PAGES = 20
 
 const icon = ['M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h10.5m4.5 0h.008v.008H18v-.008z']
 const wordCount = computed(() => (result.value ? result.value.text.trim().split(/\s+/).filter(Boolean).length : 0))
@@ -41,13 +45,14 @@ function renderPreview(): void {
   if (!result.value) return
   ctx.lineWidth = Math.max(2, Math.round(sourceData.width / 320))
   ctx.strokeStyle = '#10b981'
-  for (const line of result.value.lines) {
+  const lines = previewLineCount > 0 ? result.value.lines.slice(0, previewLineCount) : result.value.lines
+  for (const line of lines) {
     const [x0, y0, x1, y1] = line.box
     ctx.strokeRect(x0, y0, x1 - x0, y1 - y0)
   }
 }
 
-async function loadFile(file: Blob, name: string): Promise<void> {
+async function loadFile(file: Blob, name: string, updateName = true): Promise<void> {
   errorMessage.value = ''
   result.value = null
   const bitmap = await createImageBitmap(file)
@@ -65,7 +70,7 @@ async function loadFile(file: Blob, name: string): Promise<void> {
   sourceData = imageData
   sourceImage = { data: new Uint8ClampedArray(imageData.data), width, height }
   sourceBlob = file
-  fileName.value = name
+  if (updateName) fileName.value = name
   renderPreview()
 }
 
@@ -73,13 +78,27 @@ async function onFile(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
-  if (!file.type.startsWith('image/')) {
-    errorMessage.value = 'فقط فایل تصویری (PNG، JPG، WebP) پشتیبانی می‌شود.'
+  const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'
+  if (!isPdf && !file.type.startsWith('image/')) {
+    errorMessage.value = 'فقط فایل تصویری (PNG، JPG، WebP) یا PDF پشتیبانی می‌شود.'
     return
   }
   busy.value = true
   try {
-    await loadFile(file, file.name)
+    pdfBlobs = null
+    previewLineCount = 0
+    if (isPdf) {
+      const pages: Blob[] = []
+      await renderPdfPages(file, { maxPages: MAX_PDF_PAGES, maxSide: MAX_SIDE }, async (page) => {
+        pages.push(page.blob)
+      })
+      if (!pages.length) throw new Error('صفحه‌ای در PDF پیدا نشد.')
+      pdfBlobs = pages
+      await loadFile(pages[0]!, file.name, false)
+      fileName.value = `${file.name} (${pages.length} صفحه)`
+    } else {
+      await loadFile(file, file.name)
+    }
     savedId.value = null
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : String(error)
@@ -97,7 +116,35 @@ async function recognize(): Promise<void> {
   }
   busy.value = true
   try {
-    const recognition = await client.recognize(sourceImage, single.value)
+    let recognition: OcrRecognitionResult
+    if (pdfBlobs && pdfBlobs.length > 0) {
+      const texts: string[] = []
+      const lines: OcrLine[] = []
+      let first: OcrRecognitionResult | null = null
+      for (let index = 0; index < pdfBlobs.length; index++) {
+        await loadFile(pdfBlobs[index]!, fileName.value, false)
+        if (!sourceImage) throw new Error('پردازش صفحه PDF ممکن نشد.')
+        const pageResult = await client.recognize(sourceImage, single.value)
+        if (index === 0) {
+          first = pageResult
+          previewLineCount = pageResult.lines.length
+        }
+        if (pageResult.text.trim()) texts.push(pageResult.text.trim())
+        lines.push(...pageResult.lines)
+      }
+      if (!first) throw new Error('صفحه‌ای در PDF پیدا نشد.')
+      recognition = {
+        text: texts.join('\n\n'),
+        lines,
+        detector: first.detector,
+        width: first.width,
+        height: first.height,
+      }
+      if (!sourceData) await loadFile(pdfBlobs[0]!, fileName.value, false)
+    } else {
+      previewLineCount = 0
+      recognition = await client.recognize(sourceImage, single.value)
+    }
     result.value = recognition
     renderPreview()
     if (!recognition.text.trim()) {
@@ -220,9 +267,9 @@ onBeforeUnmount(() => void client.terminate())
           </p>
 
           <section class="card space-y-4 p-5 sm:p-6">
-            <label class="label" for="ocr-file">تصویر ورودی (PNG، JPG، WebP)</label>
-            <input id="ocr-file" type="file" accept="image/*" class="file-input" @change="onFile" />
-            <p class="field-hint">استخراج متن از PDF در این نسخه فعال نیست؛ صفحه PDF را به تصویر تبدیل یا اسکرین‌شات بگیرید. تصاویر بزرگ‌تر از ۲۰۰۰ پیکسل کوچک‌سازی می‌شوند.</p>
+            <label class="label" for="ocr-file">تصویر یا PDF ورودی (PNG، JPG، WebP، PDF)</label>
+            <input id="ocr-file" type="file" accept="image/*,application/pdf,.pdf" class="file-input" @change="onFile" />
+            <p class="field-hint">در PDF حداکثر {{ MAX_PDF_PAGES }} صفحه اول به تصویر تبدیل و به‌صورت محلی پردازش می‌شود. تصاویر بزرگ‌تر از ۲۰۰۰ پیکسل کوچک‌سازی می‌شوند.</p>
 
             <label class="flex items-center gap-2 text-sm">
               <input v-model="single" type="checkbox" class="checkbox" />
