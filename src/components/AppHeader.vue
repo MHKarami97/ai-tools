@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
+import { categories } from '@/config/categories'
 import { useThemeStore } from '@/stores/theme'
 
 interface NavItem {
@@ -20,30 +21,14 @@ const navItems: NavItem[] = [
     dock: true,
     paths: ['M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25'],
   },
-  {
-    to: '/tts',
-    label: 'متن به گفتار',
-    shortLabel: 'گفتار',
-    desc: 'تبدیل متن فارسی به صدا با کلون صدا',
+  ...categories.map((category) => ({
+    to: category.path,
+    label: category.label,
+    shortLabel: category.shortLabel,
+    desc: category.description,
     dock: true,
-    paths: ['M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z'],
-  },
-  {
-    to: '/stt',
-    label: 'ویس به متن',
-    shortLabel: 'دیکته',
-    desc: 'دیکته و تبدیل فایل صوتی به متن فارسی',
-    dock: true,
-    paths: ['M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z'],
-  },
-  {
-    to: '/splitter',
-    label: 'جداسازی صدا',
-    shortLabel: 'جداسازی',
-    desc: 'تفکیک صدای خواننده از موسیقی و ساخت ویدئو',
-    dock: true,
-    paths: ['M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z'],
-  },
+    paths: category.paths,
+  })),
   {
     to: '/history',
     label: 'تاریخچه',
@@ -80,7 +65,9 @@ const themeStore = useThemeStore()
 
 function isActive(to: string): boolean {
   if (to === '/') return route.path === '/'
-  return route.path === to || route.path.startsWith(`${to}/`)
+  if (route.path === to || route.path.startsWith(`${to}/`)) return true
+  const category = categories.find((item) => item.path === to)
+  return Boolean(category && typeof route.name === 'string' && category.tools.includes(route.name))
 }
 
 function toggleTheme(): void {
