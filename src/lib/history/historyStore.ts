@@ -28,6 +28,7 @@ export type HistoryKind =
   | 'inpaint'
   | 'pose'
   | 'table-extract'
+  | 'pii'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -56,6 +57,7 @@ export type HistoryStage =
   | 'pose-estimated'
   | 'layout-analyzed'
   | 'table-extracted'
+  | 'pii-anonymized'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 

@@ -43,6 +43,7 @@ export const categories: readonly ToolCategory[] = [
       'rewrite',
       'grammar',
       'translate',
+      'pii',
     ],
   },
   {

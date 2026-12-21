@@ -263,3 +263,25 @@ export type TableEntryState = {
   } | null
   crop: { x: number; y: number; rotated: boolean; pageRect: [number, number, number, number] } | null
 }
+
+export type PiiEntryState = {
+  fileName: string
+  text: string
+  threshold: number
+  mlEnabled: boolean
+  rules: Record<string, boolean>
+  placeholders: Record<string, string>
+  excluded: Record<string, boolean>
+  entities: ReadonlyArray<{
+    source: 'rule' | 'ml'
+    kind: string
+    kindFa: string
+    color: string
+    start: number
+    end: number
+    text: string
+    score: number
+    validated: boolean
+    normalized?: string
+  }>
+}

@@ -253,6 +253,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/TablePage.vue'),
   },
   {
+    path: '/pii',
+    name: 'pii',
+    label: 'تشخیص و حذف اطلاعات شخصی (PII)',
+    description: 'شناسایی و ناشناس‌سازی اطلاعات شخصی متن فارسی با اعتبارسنجی شناسه‌های ایرانی و مدل یادگیری ماشین، به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/PiiPage.vue'),
+  },
+  {
     path: '/audio',
     name: 'audio',
     label: 'صدا و گفتار',
