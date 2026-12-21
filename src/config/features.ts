@@ -100,6 +100,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/SemSearchPage.vue'),
   },
   {
+    path: '/similarity',
+    name: 'similarity',
+    label: 'شباهت معنایی متن',
+    description: 'محاسبه میزان نزدیکی معنایی دو متن فارسی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/SimilarityPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',
