@@ -19,6 +19,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   upscale: 'بزرگ‌نمایی تصویر',
   diarize: 'جداسازی گویندگان',
   segment: 'جداسازی اشیا با کلیک (SAM)',
+  denoise: 'حذف نویز صدا (DeepFilterNet3)',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -41,4 +42,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   upscaled: 'تصویر بزرگ‌نمایی شد',
   diarized: 'گویندگان جدا شدند',
   segmented: 'شیء جداسازی شد',
+  denoised: 'نویز صدا حذف شد',
 }

@@ -250,6 +250,26 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'deepfilter3',
+    name: 'حذف نویز صدا DeepFilterNet3',
+    nameEn: 'DeepFilterNet3 (ONNX)',
+    description: 'کاهش نویز پس‌زمینه گفتار با شبکه DeepFilterNet3 و بازسازی طیفی کامل؛ کاملاً محلی.',
+    version: 'soniqo/DeepFilterNet3-ONNX (batch)',
+    repo: 'soniqo/DeepFilterNet3-ONNX',
+    files: [{ path: 'deepfilter.onnx', size: 8608859 }],
+    approxSize: 8608859,
+    license: {
+      name: 'MIT',
+      url: 'https://huggingface.co/soniqo/DeepFilterNet3-ONNX',
+      commercial: true,
+    },
+    backends: ['wasm'],
+    hardware: 'حدود ۵۰۰ مگابایت رم آزاد؛ CPU چند هسته‌ای',
+    tools: [{ name: 'denoise', label: 'حذف نویز صدا' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

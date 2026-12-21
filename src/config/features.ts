@@ -181,6 +181,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/SegmentPage.vue'),
   },
   {
+    path: '/denoise',
+    name: 'denoise',
+    label: 'حذف نویز صدا (DeepFilterNet3)',
+    description: 'کاهش نویز پس‌زمینه گفتار و خروجی WAV تمیز به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/DenoisePage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

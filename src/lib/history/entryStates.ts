@@ -143,3 +143,8 @@ export type SegmentationEntryState = {
   points: ReadonlyArray<{ x: number; y: number; label: 0 | 1 }>
   score: number
 }
+
+export type DenoiseEntryState = {
+  fileName: string
+  duration: number
+}
