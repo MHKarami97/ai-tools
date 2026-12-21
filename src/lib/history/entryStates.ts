@@ -106,3 +106,9 @@ export type SemanticSearchEntryState = {
   query: string
   results: ReadonlyArray<{ source: string; text: string; score: number }>
 }
+
+export type LlmEntryState = {
+  input: string
+  output: string
+  option?: string
+}

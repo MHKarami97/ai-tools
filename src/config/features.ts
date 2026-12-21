@@ -118,6 +118,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/ClassifyPage.vue'),
   },
   {
+    path: '/summarize',
+    name: 'summarize',
+    label: 'خلاصه‌سازی متن فارسی',
+    description: 'خلاصه‌سازی محلی متن با مدل زبانی سبک Qwen2.5',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/SummarizePage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

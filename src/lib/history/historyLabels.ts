@@ -12,6 +12,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   similarity: 'شباهت معنایی متن',
   classify: 'دسته‌بندی متن بدون نمونه',
   semsearch: 'جستجوی معنایی فارسی',
+  summarize: 'خلاصه‌سازی متن فارسی',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -27,4 +28,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   compared: 'شباهت محاسبه شد',
   classified: 'دسته‌بندی انجام شد',
   searched: 'جستجو انجام شد',
+  summarized: 'خلاصه آماده شد',
 }

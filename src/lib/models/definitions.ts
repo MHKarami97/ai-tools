@@ -134,6 +134,34 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'qwen2.5-0.5b-instruct',
+    name: 'Qwen2.5 0.5B Instruct',
+    nameEn: 'Qwen2.5-0.5B-Instruct (quantized)',
+    description: 'مدل زبانی سبک برای خلاصه‌سازی، بازنویسی و ویرایش نگارشی متن فارسی؛ مشترک بین سه ابزار.',
+    version: 'onnx-community / onnx quantized',
+    repo: 'onnx-community/Qwen2.5-0.5B-Instruct-ONNX',
+    files: [
+      { path: 'onnx/model_quantized.onnx', size: 512096557 },
+      { path: 'tokenizer.json', size: 7031863 },
+      { path: 'tokenizer_config.json', size: 8055 },
+    ],
+    approxSize: 519136475,
+    license: {
+      name: 'Apache-2.0 (base: Qwen/Qwen2.5-0.5B-Instruct)',
+      url: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct',
+      commercial: true,
+    },
+    backends: ['wasm'],
+    hardware: 'حدود ۱ تا ۱٫۵ گیگابایت رم آزاد؛ CPU چند هسته‌ای (اجرای مدل ممکن است کند باشد)',
+    tools: [
+      { name: 'summarize', label: 'خلاصه‌سازی متن فارسی' },
+      { name: 'rewrite', label: 'بازنویسی و ساده‌سازی متن' },
+      { name: 'grammar', label: 'ویرایش نگارشی و املایی متن' },
+    ],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {
