@@ -19,6 +19,7 @@ export type HistoryKind =
   | 'ocr'
   | 'upscale'
   | 'diarize'
+  | 'segment'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -38,6 +39,7 @@ export type HistoryStage =
   | 'recognized'
   | 'upscaled'
   | 'diarized'
+  | 'segmented'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 

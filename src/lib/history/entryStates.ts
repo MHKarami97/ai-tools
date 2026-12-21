@@ -135,3 +135,11 @@ export type DiarizationEntryState = {
   speakerCount: number
   segments: ReadonlyArray<{ speaker: number; start: number; end: number }>
 }
+
+export type SegmentationEntryState = {
+  fileName: string
+  width: number
+  height: number
+  points: ReadonlyArray<{ x: number; y: number; label: 0 | 1 }>
+  score: number
+}

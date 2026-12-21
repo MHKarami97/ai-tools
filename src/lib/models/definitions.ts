@@ -227,6 +227,29 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'slimsam-77',
+    name: 'جداسازی اشیا با کلیک (SlimSAM)',
+    nameEn: 'SlimSAM 77-uniform',
+    description: 'مدل سبک SAM برای جداسازی هر شیء در تصویر با یک یا چند نقطه راهنما؛ کاملاً محلی.',
+    version: 'Xenova/slimsam-77-uniform (quantized ONNX)',
+    repo: 'Xenova/slimsam-77-uniform',
+    files: [
+      { path: 'onnx/vision_encoder_quantized.onnx', size: 8882165 },
+      { path: 'onnx/prompt_encoder_mask_decoder_quantized.onnx', size: 4903810 },
+    ],
+    approxSize: 13785975,
+    license: {
+      name: 'Apache-2.0',
+      url: 'https://huggingface.co/Xenova/slimsam-77-uniform',
+      commercial: true,
+    },
+    backends: ['wasm'],
+    hardware: 'حدود ۵۰۰ مگابایت رم آزاد؛ CPU چند هسته‌ای (رمزگذاری تصویر چند ثانیه طول می‌کشد)',
+    tools: [{ name: 'segment', label: 'جداسازی شیء با نقطه' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

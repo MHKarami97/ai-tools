@@ -172,6 +172,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/DiarizePage.vue'),
   },
   {
+    path: '/segment',
+    name: 'segment',
+    label: 'جداسازی اشیا با کلیک (SAM)',
+    description: 'جداسازی هر شیء در تصویر با چند نقطه راهنما به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/SegmentPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',
