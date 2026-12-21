@@ -28,6 +28,7 @@ interface ActiveLoad {
 }
 
 export function resolveModelFileUrl(definition: ModelDefinition, file: ModelFile): string {
+  if (file.url) return file.url
   if (file.path.startsWith('/')) {
     return new URL(`${import.meta.env.BASE_URL}${file.path.slice(1)}`, self.location.href).href
   }

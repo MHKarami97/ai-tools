@@ -8,6 +8,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   spellcheck: 'غلط‌یاب املایی فارسی',
   bgremove: 'حذف پس‌زمینه تصویر',
   depth: 'تخمین عمق تصویر',
+  tinyava: 'تبدیل متن به گفتار Tiny Ava',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {

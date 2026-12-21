@@ -9,6 +9,7 @@ export type HistoryKind =
   | 'spellcheck'
   | 'bgremove'
   | 'depth'
+  | 'tinyava'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'

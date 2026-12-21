@@ -68,6 +68,44 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'tiny-ava',
+    name: 'تبدیل متن به گفتار Tiny Ava',
+    nameEn: 'Tiny Ava v2 (bilingual FA/EN)',
+    description: 'مدل سبک تبدیل متن به گفتار فارسی و انگلیسی با سه صدای زنانه و G2P فارسی؛ جایگزین سریع برای Pocket-TTS.',
+    version: 'v2 / cc-by-4.0',
+    repo: 'mehdi-hf/tiny-ava',
+    files: [
+      { path: 'onnx/tiny-ava-v2.onnx', size: 36034045 },
+      { path: 'onnx/tiny-ava-v2.json', size: 1146 },
+      {
+        path: 'g2p/g2p_encoder.onnx',
+        size: 3459754,
+        url: 'https://huggingface.co/spaces/mehdi-hf/tiny-ava-demo/resolve/main/assets/g2p/g2p_encoder.onnx',
+      },
+      {
+        path: 'g2p/g2p_decoder.onnx',
+        size: 5305604,
+        url: 'https://huggingface.co/spaces/mehdi-hf/tiny-ava-demo/resolve/main/assets/g2p/g2p_decoder.onnx',
+      },
+      {
+        path: 'lexicon_en.tsv',
+        size: 3454357,
+        url: 'https://huggingface.co/spaces/mehdi-hf/tiny-ava-demo/resolve/main/assets/lexicon_en.tsv',
+      },
+    ],
+    approxSize: 48244906,
+    license: {
+      name: 'CC-BY-4.0',
+      url: 'https://huggingface.co/mehdi-hf/tiny-ava',
+      commercial: true,
+    },
+    backends: ['wasm', 'webgpu'],
+    hardware: 'CPU چند هسته‌ای؛ حدود ۲۰۰ مگابایت رم آزاد',
+    tools: [{ name: 'tinyava', label: 'تبدیل متن به گفتار Tiny Ava' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

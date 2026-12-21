@@ -22,6 +22,8 @@ export interface ModelFile {
   /** Exact byte size when known. Used for integrity checks. */
   readonly size?: number
   readonly optional?: boolean
+  /** Absolute download URL overriding `repo` when a file lives in another repository. */
+  readonly url?: string
 }
 
 export interface ModelToolRef {

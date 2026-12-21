@@ -54,6 +54,12 @@ const toolMeta: Record<string, ToolMeta> = {
       'M15 12a3 3 0 11-6 0 3 3 0 016 0z',
     ],
   },
+  tinyava: {
+    tile: 'tile-emerald',
+    paths: [
+      'M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z',
+    ],
+  },
   'lyric-video': {
     tile: 'tile-amber',
     paths: [

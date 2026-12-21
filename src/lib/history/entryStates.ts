@@ -81,3 +81,11 @@ export type ImageEntryState = {
   height: number
   backend?: string
 }
+
+export type TinyAvaEntryState = {
+  text: string
+  voice: string
+  speed: number
+  pitchShift: number
+  pitchRange: number
+}

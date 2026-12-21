@@ -82,6 +82,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/DepthPage.vue'),
   },
   {
+    path: '/tinyava',
+    name: 'tinyava',
+    label: 'تبدیل متن به گفتار Tiny Ava',
+    description: 'تبدیل سریع متن فارسی و انگلیسی به گفتار با مدل سبک Tiny Ava',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/TinyAvaPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',
