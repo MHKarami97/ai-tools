@@ -60,6 +60,12 @@ const toolMeta: Record<string, ToolMeta> = {
       'M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z',
     ],
   },
+  semsearch: {
+    tile: 'tile-sky',
+    paths: [
+      'M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z',
+    ],
+  },
   'lyric-video': {
     tile: 'tile-amber',
     paths: [

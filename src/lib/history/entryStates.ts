@@ -89,3 +89,20 @@ export type TinyAvaEntryState = {
   pitchShift: number
   pitchRange: number
 }
+
+export type SimilarityEntryState = {
+  textA: string
+  textB: string
+  score: number
+}
+
+export type ClassificationEntryState = {
+  text: string
+  labels: readonly string[]
+  scores: ReadonlyArray<{ label: string; score: number }>
+}
+
+export type SemanticSearchEntryState = {
+  query: string
+  results: ReadonlyArray<{ source: string; text: string; score: number }>
+}

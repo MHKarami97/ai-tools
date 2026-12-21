@@ -10,6 +10,9 @@ export type HistoryKind =
   | 'bgremove'
   | 'depth'
   | 'tinyava'
+  | 'similarity'
+  | 'classify'
+  | 'semsearch'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -20,6 +23,9 @@ export type HistoryStage =
   | 'checked'
   | 'bg-removed'
   | 'depth-estimated'
+  | 'compared'
+  | 'classified'
+  | 'searched'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 

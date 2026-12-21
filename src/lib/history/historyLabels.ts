@@ -9,6 +9,9 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   bgremove: 'حذف پس‌زمینه تصویر',
   depth: 'تخمین عمق تصویر',
   tinyava: 'تبدیل متن به گفتار Tiny Ava',
+  similarity: 'شباهت معنایی متن',
+  classify: 'دسته‌بندی متن بدون نمونه',
+  semsearch: 'جستجوی معنایی فارسی',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -21,4 +24,7 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   checked: 'غلط‌یابی انجام شد',
   'bg-removed': 'پس‌زمینه حذف شد',
   'depth-estimated': 'نقشه عمق ساخته شد',
+  compared: 'شباهت محاسبه شد',
+  classified: 'دسته‌بندی انجام شد',
+  searched: 'جستجو انجام شد',
 }

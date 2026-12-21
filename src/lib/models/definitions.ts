@@ -106,6 +106,34 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'multilingual-e5-small',
+    name: 'Embedding چندزبانه E5 Small',
+    nameEn: 'multilingual-e5-small (quantized)',
+    description: 'مدل تبدیل متن به بردار معنایی برای جستجوی معنایی، شباهت متنی و دسته‌بندی بدون نمونه؛ مشترک بین سه ابزار.',
+    version: 'Xenova / onnx quantized',
+    repo: 'Xenova/multilingual-e5-small',
+    files: [
+      { path: 'onnx/model_quantized.onnx', size: 118308185 },
+      { path: 'tokenizer.json', size: 17082730 },
+      { path: 'tokenizer_config.json', size: 443 },
+    ],
+    approxSize: 135391358,
+    license: {
+      name: 'MIT',
+      url: 'https://huggingface.co/intfloat/multilingual-e5-small',
+      commercial: true,
+    },
+    backends: ['wasm'],
+    hardware: 'حدود ۵۰۰ مگابایت رم آزاد؛ CPU چند هسته‌ای',
+    tools: [
+      { name: 'semsearch', label: 'جستجوی معنایی فارسی' },
+      { name: 'similarity', label: 'شباهت معنایی متن' },
+      { name: 'classify', label: 'دسته‌بندی متن بدون نمونه' },
+    ],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

@@ -91,6 +91,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/TinyAvaPage.vue'),
   },
   {
+    path: '/semsearch',
+    name: 'semsearch',
+    label: 'جستجوی معنایی فارسی',
+    description: 'ساخت ایندکس معنایی محلی و جستجو در اسناد بر اساس معنا',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/SemSearchPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',
