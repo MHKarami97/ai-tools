@@ -244,6 +244,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/PosePage.vue'),
   },
   {
+    path: '/table-extract',
+    name: 'table-extract',
+    label: 'تشخیص جدول و استخراج ساختار',
+    description: 'تشخیص جدول در تصویر و PDF و استخراج ردیف‌ها، ستون‌ها و سرستون‌ها با خروجی CSV و Excel به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/TablePage.vue'),
+  },
+  {
     path: '/audio',
     name: 'audio',
     label: 'صدا و گفتار',

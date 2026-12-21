@@ -217,3 +217,49 @@ export type DocLayoutEntryState = {
     }>
   }>
 }
+
+export type TableEntryState = {
+  fileName: string
+  input: 'image' | 'pdf'
+  pageCount: number
+  currentPage: number
+  detectionThreshold: number
+  structureThreshold: number
+  showDetections: boolean
+  showGrid: boolean
+  backend: string
+  pages: ReadonlyArray<{
+    page: number
+    width: number
+    height: number
+    tables: ReadonlyArray<{
+      labelIndex: number
+      label: string
+      labelFa: string
+      score: number
+      rect: [number, number, number, number]
+      rotated: boolean
+    }>
+  }>
+  selectedKey: string
+  structureCount: number
+  grid: {
+    rows: number
+    cols: number
+    truncated: boolean
+    headerRows: number[]
+    headerCols: number[]
+    cells: ReadonlyArray<{
+      row: number
+      col: number
+      rowSpan: number
+      colSpan: number
+      headerRow: boolean
+      headerCol: boolean
+      merged: boolean
+      rect: [number, number, number, number]
+      text: string
+    }>
+  } | null
+  crop: { x: number; y: number; rotated: boolean; pageRect: [number, number, number, number] } | null
+}
