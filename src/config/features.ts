@@ -127,6 +127,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/SummarizePage.vue'),
   },
   {
+    path: '/rewrite',
+    name: 'rewrite',
+    label: 'بازنویسی و ساده‌سازی متن',
+    description: 'بازنویسی متن با لحن‌های مختلف به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/RewritePage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

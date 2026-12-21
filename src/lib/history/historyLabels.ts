@@ -13,6 +13,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   classify: 'دسته‌بندی متن بدون نمونه',
   semsearch: 'جستجوی معنایی فارسی',
   summarize: 'خلاصه‌سازی متن فارسی',
+  rewrite: 'بازنویسی و ساده‌سازی متن',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -29,4 +30,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   classified: 'دسته‌بندی انجام شد',
   searched: 'جستجو انجام شد',
   summarized: 'خلاصه آماده شد',
+  rewritten: 'متن بازنویسی شد',
 }
