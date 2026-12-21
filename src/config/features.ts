@@ -136,6 +136,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/RewritePage.vue'),
   },
   {
+    path: '/grammar',
+    name: 'grammar',
+    label: 'ویرایش نگارشی و املایی متن',
+    description: 'اصلاح املا، نگارش و نقطه‌گذاری متن فارسی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/GrammarPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

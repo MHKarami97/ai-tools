@@ -15,6 +15,7 @@ export type HistoryKind =
   | 'semsearch'
   | 'summarize'
   | 'rewrite'
+  | 'grammar'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -30,6 +31,7 @@ export type HistoryStage =
   | 'searched'
   | 'summarized'
   | 'rewritten'
+  | 'proofread'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 
