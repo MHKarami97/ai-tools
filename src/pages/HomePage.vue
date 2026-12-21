@@ -88,6 +88,10 @@ const toolMeta: Record<string, ToolMeta> = {
     tile: 'tile-emerald',
     paths: ['M4.5 12.75l6 6 9-13.5'],
   },
+  ocr: {
+    tile: 'tile-sky',
+    paths: ['M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h10.5m4.5 0h.008v.008H18v-.008z'],
+  },
   'lyric-video': {
     tile: 'tile-amber',
     paths: [

@@ -112,3 +112,12 @@ export type LlmEntryState = {
   output: string
   option?: string
 }
+
+export type OcrEntryState = {
+  fileName: string
+  width: number
+  height: number
+  text: string
+  lines: ReadonlyArray<{ box: [number, number, number, number]; text: string; confidence: number }>
+  detector?: string
+}

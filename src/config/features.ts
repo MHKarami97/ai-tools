@@ -145,6 +145,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/GrammarPage.vue'),
   },
   {
+    path: '/ocr',
+    name: 'ocr',
+    label: 'تشخیص متن فارسی از تصویر (OCR)',
+    description: 'استخراج متن چاپی فارسی از تصویر به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/OcrPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

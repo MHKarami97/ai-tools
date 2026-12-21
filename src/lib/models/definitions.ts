@@ -162,6 +162,31 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'bina-ocr',
+    name: 'تشخیص متن فارسی Bina',
+    nameEn: 'Bina 0.4 Microscopy (OCR)',
+    description: 'مدل تشخیص متن چاپی فارسی از تصویر (OCR) با دو تشخیص‌دهنده خط و یک خواننده CTC؛ کاملاً محلی.',
+    version: 'Reza2kn/Bina-0.4-Microscopy (reader.int8)',
+    repo: 'Reza2kn/Bina-0.4-Microscopy',
+    files: [
+      { path: 'det_main.onnx', size: 2858861 },
+      { path: 'det_print.onnx', size: 2858861 },
+      { path: 'reader.int8.onnx', size: 8912732 },
+      { path: 'vocab.json', size: 20007 },
+    ],
+    approxSize: 14650461,
+    license: {
+      name: 'CC BY-NC 4.0 (غیرتجاری)',
+      url: 'https://huggingface.co/Reza2kn/Bina-0.4-Microscopy',
+      commercial: false,
+    },
+    backends: ['wasm'],
+    hardware: 'حدود ۲۰۰ مگابایت رم آزاد؛ CPU چند هسته‌ای',
+    tools: [{ name: 'ocr', label: 'تشخیص متن فارسی از تصویر (OCR)' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

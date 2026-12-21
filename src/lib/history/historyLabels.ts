@@ -15,6 +15,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   summarize: 'خلاصه‌سازی متن فارسی',
   rewrite: 'بازنویسی و ساده‌سازی متن',
   grammar: 'ویرایش نگارشی و املایی متن',
+  ocr: 'تشخیص متن فارسی از تصویر (OCR)',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -33,4 +34,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   summarized: 'خلاصه آماده شد',
   rewritten: 'متن بازنویسی شد',
   proofread: 'ویرایش انجام شد',
+  recognized: 'متن تشخیص داده شد',
 }
