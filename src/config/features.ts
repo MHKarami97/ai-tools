@@ -154,6 +154,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/OcrPage.vue'),
   },
   {
+    path: '/upscale',
+    name: 'upscale',
+    label: 'بزرگ‌نمایی تصویر (Real-ESRGAN)',
+    description: 'بزرگ‌نمایی ۴ برابری تصویر به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/UpscalePage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

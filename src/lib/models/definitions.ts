@@ -187,6 +187,26 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'real-esrgan',
+    name: 'بزرگ‌نمایی تصویر Real-ESRGAN',
+    nameEn: 'Real-ESRGAN x4 (int8 ONNX)',
+    description: 'مدل بزرگ‌نمایی ۴ برابری تصویر با کیفیت بالا و پردازش کاشی‌کاری‌شده؛ کاملاً محلی.',
+    version: 'moonbox-dev int8 x4',
+    repo: 'moonbox-dev/Real-ESRGAN-ONNX',
+    files: [{ path: 'int8/model.onnx', size: 17166237 }],
+    approxSize: 17166237,
+    license: {
+      name: 'BSD-3-Clause',
+      url: 'https://huggingface.co/moonbox-dev/Real-ESRGAN-ONNX',
+      commercial: true,
+    },
+    backends: ['wasm'],
+    hardware: 'حدود ۳۰۰ مگابایت رم آزاد؛ CPU چند هسته‌ای',
+    tools: [{ name: 'upscale', label: 'بزرگ‌نمایی تصویر (۴ برابر)' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

@@ -17,6 +17,7 @@ export type HistoryKind =
   | 'rewrite'
   | 'grammar'
   | 'ocr'
+  | 'upscale'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -34,6 +35,7 @@ export type HistoryStage =
   | 'rewritten'
   | 'proofread'
   | 'recognized'
+  | 'upscaled'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 

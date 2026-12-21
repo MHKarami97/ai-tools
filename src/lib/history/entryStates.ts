@@ -121,3 +121,10 @@ export type OcrEntryState = {
   lines: ReadonlyArray<{ box: [number, number, number, number]; text: string; confidence: number }>
   detector?: string
 }
+
+export type UpscaleEntryState = {
+  fileName: string
+  width: number
+  height: number
+  scale: number
+}

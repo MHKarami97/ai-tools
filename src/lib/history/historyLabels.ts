@@ -16,6 +16,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   rewrite: 'بازنویسی و ساده‌سازی متن',
   grammar: 'ویرایش نگارشی و املایی متن',
   ocr: 'تشخیص متن فارسی از تصویر (OCR)',
+  upscale: 'بزرگ‌نمایی تصویر',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -35,4 +36,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   rewritten: 'متن بازنویسی شد',
   proofread: 'ویرایش انجام شد',
   recognized: 'متن تشخیص داده شد',
+  upscaled: 'تصویر بزرگ‌نمایی شد',
 }
