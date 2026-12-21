@@ -419,6 +419,8 @@ input[type='range'] {
   .input::placeholder {
     color: var(--sp-text-muted);
     opacity: 0.8;
+    direction: rtl;
+    text-align: right;
   }
 
   .input:hover:not(:disabled) {
