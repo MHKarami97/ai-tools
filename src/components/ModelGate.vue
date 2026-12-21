@@ -15,6 +15,15 @@ const showSlot = computed(
   () => state.value === 'downloaded' || state.value === 'ready' || state.value === 'loading',
 )
 
+const backendLabel = computed(() => {
+  const backends = definition.value.backends
+  if (backends.includes('webgpu') && backends.includes('wasm')) {
+    return 'کارت گرافیک یا پردازندهٔ دستگاه'
+  }
+  if (backends.includes('webgpu')) return 'کارت گرافیک دستگاه'
+  return 'پردازندهٔ دستگاه'
+})
+
 async function start(): Promise<void> {
   try {
     await model.download()
@@ -35,33 +44,16 @@ async function start(): Promise<void> {
       <span class="badge badge-muted">{{ formatBytes(definition.approxSize) }}</span>
     </div>
 
-    <dl class="grid gap-2 text-xs text-slate-600 dark:text-slate-400 sm:grid-cols-2">
-      <div class="flex gap-2">
-        <dt class="font-bold text-slate-700 dark:text-slate-300">نسخه:</dt>
-        <dd dir="ltr">{{ definition.version }}</dd>
-      </div>
-      <div class="flex gap-2">
-        <dt class="font-bold text-slate-700 dark:text-slate-300">مجوز:</dt>
-        <dd>
-          <a class="underline decoration-dotted underline-offset-4" :href="definition.license.url" target="_blank" rel="noopener noreferrer">
-            {{ definition.license.name }}
-          </a>
-        </dd>
-      </div>
+    <dl class="grid gap-2 text-xs text-slate-600 dark:text-slate-400">
       <div class="flex gap-2">
         <dt class="font-bold text-slate-700 dark:text-slate-300">پردازش:</dt>
-        <dd dir="ltr">{{ definition.backends.join(' / ').toUpperCase() }}</dd>
+        <dd>{{ backendLabel }}</dd>
       </div>
       <div class="flex gap-2">
         <dt class="font-bold text-slate-700 dark:text-slate-300">سخت‌افزار:</dt>
         <dd>{{ definition.hardware }}</dd>
       </div>
     </dl>
-
-    <p v-if="!definition.license.commercial" class="callout callout-warn text-xs leading-6">
-      <strong class="font-bold">توجه مجوز:</strong>
-      {{ definition.license.note ?? 'این مدل برای استفاده غیرتجاری منتشر شده است.' }}
-    </p>
 
     <div v-if="busy && progress" class="space-y-2">
       <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">

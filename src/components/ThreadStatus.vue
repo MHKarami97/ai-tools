@@ -33,7 +33,7 @@ onMounted(() => {
             />
           </svg>
         </span>
-        وضعیت چندنخی WASM
+        وضعیت چندرشته‌ای پردازنده
       </h2>
       <span class="badge" :class="threadsOk ? '' : 'badge-amber'">
         {{ threadsOk ? 'فعال' : 'غیرفعال' }}

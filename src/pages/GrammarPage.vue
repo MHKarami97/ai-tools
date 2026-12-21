@@ -113,7 +113,7 @@ onBeforeUnmount(() => void client.terminate())
             <button type="button" class="btn btn-primary" :disabled="busy" @click="proofread">
               {{ busy ? 'در حال ویرایش...' : 'ویرایش کن' }}
             </button>
-            <p v-if="busy" class="callout text-xs leading-6">اجرای مدل روی CPU ممکن است زمان‌بر باشد؛ لطفاً تا پایان کار صبر کنید و صفحه را نبندید.</p>
+            <p v-if="busy" class="callout text-xs leading-6">اجرای مدل روی پردازنده ممکن است زمان‌بر باشد؛ لطفاً تا پایان کار صبر کنید و صفحه را نبندید.</p>
             <p v-if="errorMessage" role="alert" class="callout callout-error text-sm">{{ errorMessage }}</p>
           </section>
 

@@ -147,7 +147,7 @@ class SlimSamRunner {
     const embeddings = visionOut.image_embeddings ?? visionOut[model.vision.outputNames[0]]
     const positional =
       visionOut.image_positional_embeddings ?? visionOut[model.vision.outputNames[1]]
-    if (!embeddings || !positional) throw new Error('خروجی رمزگذار SlimSAM در دسترس نیست.')
+    if (!embeddings || !positional) throw new Error('خروجی رمزگذار مدل جداسازی اشیا در دسترس نیست.')
 
     const scaleX = rw / image.width
     const scaleY = rh / image.height
@@ -167,7 +167,7 @@ class SlimSamRunner {
     })
     const predTensor = decoderOut.pred_masks ?? decoderOut[model.decoder.outputNames[0]]
     const iouTensor = decoderOut.iou_scores ?? decoderOut[model.decoder.outputNames[1]]
-    if (!predTensor || !iouTensor) throw new Error('خروجی جداکننده SlimSAM در دسترس نیست.')
+    if (!predTensor || !iouTensor) throw new Error('خروجی جداکننده مدل جداسازی اشیا در دسترس نیست.')
 
     const iouData = iouTensor.data as Float32Array
     const maskData = predTensor.data as Float32Array

@@ -121,7 +121,7 @@ onBeforeUnmount(() => void client.terminate())
 <template>
   <PageStub
     title="خلاصه‌سازی متن فارسی"
-    description="خلاصه‌سازی سریع و کاملاً محلی متن‌های فارسی با مدل زبانی سبک Qwen2.5؛ بدون ارسال متن به سرور."
+    description="خلاصه‌سازی سریع و کاملاً محلی متن‌های فارسی با مدل زبانی سبک؛ بدون ارسال متن به سرور."
     :icon="icon"
     tile="tile-sky"
   >
@@ -145,7 +145,7 @@ onBeforeUnmount(() => void client.terminate())
                 {{ busy ? 'در حال تولید خلاصه...' : 'خلاصه کن' }}
               </button>
             </div>
-            <p v-if="busy" class="callout text-xs leading-6">اجرای مدل روی CPU ممکن است زمان‌بر باشد؛ لطفاً تا پایان کار صبر کنید و صفحه را نبندید.</p>
+            <p v-if="busy" class="callout text-xs leading-6">اجرای مدل روی پردازنده ممکن است زمان‌بر باشد؛ لطفاً تا پایان کار صبر کنید و صفحه را نبندید.</p>
             <p v-if="errorMessage" role="alert" class="callout callout-error text-sm">{{ errorMessage }}</p>
           </section>
 

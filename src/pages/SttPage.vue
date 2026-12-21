@@ -128,8 +128,8 @@ function applyTinyProgress(progress: TinyAsrProgress, allowDecode: boolean): voi
       progressFraction.value = TINYASR_MODEL_WEIGHT * fraction
       statusMessage.value =
         progress.total > 0
-          ? `در حال دانلود مدل TinyASR (${Math.round(fraction * 100)}%)`
-          : 'در حال دانلود مدل TinyASR...'
+          ? `در حال دانلود مدل تشخیص گفتار (${Math.round(fraction * 100)}%)`
+          : 'در حال دانلود مدل تشخیص گفتار...'
       break
     }
     case 'decode': {
@@ -327,7 +327,7 @@ async function startFile(): Promise<void> {
       progressFraction.value = 0
       const result = await tinyFileClient.transcribeFile(audio)
       text = result.text
-      statusMessage.value = 'تشخیص با TinyASR کامل شد.'
+      statusMessage.value = 'تشخیص متن کامل شد.'
     } else {
       const result = await whisperClient.transcribe({
         audio,
@@ -338,7 +338,7 @@ async function startFile(): Promise<void> {
       })
       text = result.text
       statusMessage.value =
-        result.device === 'webgpu' ? 'تشخیص با WebGPU کامل شد.' : 'تشخیص با WASM کامل شد.'
+        result.device === 'webgpu' ? 'تشخیص روی کارت گرافیک کامل شد.' : 'تشخیص روی پردازنده کامل شد.'
     }
 
     performanceLog.record('stt', seconds, performance.now() - startedAt)
@@ -382,7 +382,7 @@ async function startLive(): Promise<void> {
   busy.value = true
   progressFraction.value = 0
   windowProgress.value = null
-  statusMessage.value = 'در حال آماده‌سازی موتور TinyASR...'
+  statusMessage.value = 'در حال آماده‌سازی موتور تشخیص گفتار...'
 
   try {
     await requestPersistentStorage()
@@ -823,7 +823,7 @@ onBeforeUnmount(() => {
             این مدل برای زبان فارسی بهینه شده و دقت بالاتری دارد؛ روی دستگاه‌های ضعیف ممکن است کند باشد.
           </p>
           <p v-else class="field-hint">
-            مدل سبک TinyASR فارسی (حدود ۳۶ مگابایت) بدون نیاز به WebGPU اجرا می‌شود و برای دستگاه‌های ضعیف مناسب است. بار
+            مدل سبک تشخیص گفتار فارسی (حدود ۳۶ مگابایت) بدون نیاز به کارت گرافیک اجرا می‌شود و برای دستگاه‌های ضعیف مناسب است. بار
             اول دانلود و سپس در سیستم ذخیره می‌شود.
           </p>
         </div>
@@ -843,7 +843,7 @@ onBeforeUnmount(() => {
           <div>
             <h2 class="text-base font-bold">ضبط زنده و دیکته</h2>
             <p class="mt-0.5 text-xs leading-6 text-slate-500 dark:text-slate-400">
-              با میکروفون صحبت کنید تا متن هم‌زمان با صحبت شما نوشته شود. مدل سبک TinyASR فارسی (حدود ۳۶ مگابایت) بار
+              با میکروفون صحبت کنید تا متن هم‌زمان با صحبت شما نوشته شود. مدل سبک تشخیص گفتار فارسی (حدود ۳۶ مگابایت) بار
               اول دانلود و سپس در سیستم ذخیره می‌شود.
             </p>
           </div>

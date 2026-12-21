@@ -31,9 +31,9 @@ export const WHISPER_MODELS: readonly WhisperModelOption[] = [
 ];
 
 const TINYASR_LABEL =
-  STT_ENGINES.find((item) => item.id === 'tinyasr')?.label ?? 'TinyASR فارسی';
+  STT_ENGINES.find((item) => item.id === 'tinyasr')?.label ?? 'مدل فارسی';
 const STT_WHISPER_LABEL =
-  STT_ENGINES.find((item) => item.id === 'whisper')?.label ?? 'Whisper Large v3 Turbo';
+  STT_ENGINES.find((item) => item.id === 'whisper')?.label ?? 'مدل چندزبانه';
 
 export const TRANSCRIPTION_MODELS: readonly TranscriptionModelOption[] = [
   { id: TINYASR_MODEL_ID, label: TINYASR_LABEL, engine: 'tinyasr' },
@@ -63,9 +63,9 @@ export const LANGUAGES: readonly LanguageOption[] = [
 ];
 
 export const EXECUTION_PROFILES: readonly ExecutionProfileOption[] = [
-  { id: 'smooth', label: 'روان (CPU سبک، کندتر)' },
-  { id: 'balanced', label: 'متعادل (WebGPU، نصف هسته‌ها)' },
-  { id: 'fast', label: 'سریع (WebGPU، بیشترین منابع)' },
+  { id: 'smooth', label: 'روان (پردازنده، کندتر)' },
+  { id: 'balanced', label: 'متعادل (کارت گرافیک، نصف هسته‌ها)' },
+  { id: 'fast', label: 'سریع (کارت گرافیک، بیشترین منابع)' },
 ];
 
 export const WHISPER_SAMPLE_RATE = 16000;

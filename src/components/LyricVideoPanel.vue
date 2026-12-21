@@ -108,7 +108,7 @@
         </div>
       </div>
       <p v-else class="note">
-        TinyASR فقط زبان فارسی را پشتیبانی می‌کند و به تنظیم زبان و حالت اجرا نیاز ندارد.
+        این ابزار فقط زبان فارسی را پشتیبانی می‌کند و به تنظیم زبان و حالت اجرا نیاز ندارد.
       </p>
 
       <button
@@ -953,7 +953,7 @@ async function transcribe(): Promise<void> {
         maxWordsPerLine: maxWordsPerLine.value,
       }),
     );
-    transcribeStatus.value = `${words.value.length} کلمه تشخیص داده شد (${result.device === "webgpu" ? "WebGPU" : "WASM"}). متن را بررسی و اصلاح کنید.`;
+    transcribeStatus.value = `${words.value.length} کلمه تشخیص داده شد (${result.device === "webgpu" ? "کارت گرافیک" : "پردازنده"}). متن را بررسی و اصلاح کنید.`;
   } catch (error) {
     transcribeStatus.value = (error as Error).message;
   } finally {

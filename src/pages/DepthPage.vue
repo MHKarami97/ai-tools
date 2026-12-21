@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
 <template>
   <PageStub
     title="تخمین عمق تصویر"
-    description="تخمین فاصله اشیا از دوربین و ساخت نقشه عمق با Depth Anything V2 Small؛ کاملاً محلی."
+    description="تخمین فاصله اشیا از دوربین و ساخت نقشه عمق؛ کاملاً محلی."
     :icon="icon"
     tile="tile-amber"
   >

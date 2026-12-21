@@ -208,7 +208,7 @@ onMounted(() => void loadFromQuery())
 <template>
   <PageStub
     title="جداسازی گویندگان در فایل صوتی"
-    description="تشخیص بخش‌های گفتار و تفکیک گویندگان در فایل صوتی با مدل Pyannote Segmentation؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
+    description="تشخیص بخش‌های گفتار و تفکیک گویندگان در فایل صوتی؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
     :icon="icon"
     tile="tile-amber"
   >
@@ -226,7 +226,7 @@ onMounted(() => void loadFromQuery())
             <button type="button" class="btn btn-primary" :disabled="busy || !fileName" @click="run">
               {{ busy ? 'در حال جداسازی گویندگان...' : 'جداسازی گویندگان' }}
             </button>
-            <p v-if="busy" class="callout text-xs leading-6">پردازش روی CPU ممکن است برای فایل‌های طولانی چند دقیقه طول بکشد؛ لطفاً صفحه را نبندید.</p>
+            <p v-if="busy" class="callout text-xs leading-6">پردازش روی پردازنده ممکن است برای فایل‌های طولانی چند دقیقه طول بکشد؛ لطفاً صفحه را نبندید.</p>
           </section>
 
           <section v-if="hasResult" class="card space-y-4 p-5 sm:p-6">

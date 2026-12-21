@@ -139,8 +139,8 @@ onBeforeUnmount(() => {
 
 <template>
   <PageStub
-    title="حذف نویز صدا (DeepFilterNet3)"
-    description="کاهش نویز پس‌زمینه و واضح‌سازی گفتار در فایل صوتی با مدل DeepFilterNet3؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
+    title="حذف نویز صدا"
+    description="کاهش نویز پس‌زمینه و واضح‌سازی گفتار در فایل صوتی؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
     :icon="icon"
     tile="tile-sky"
   >
@@ -158,7 +158,7 @@ onBeforeUnmount(() => {
             <button type="button" class="btn btn-primary" :disabled="busy || !fileName" @click="run">
               {{ busy ? 'در حال حذف نویز...' : 'حذف نویز صدا' }}
             </button>
-            <p v-if="busy" class="callout text-xs leading-6">پردازش روی CPU ممکن است برای فایل‌های طولانی چند دقیقه طول بکشد؛ لطفاً صفحه را نبندید.</p>
+            <p v-if="busy" class="callout text-xs leading-6">پردازش روی پردازنده ممکن است برای فایل‌های طولانی چند دقیقه طول بکشد؛ لطفاً صفحه را نبندید.</p>
           </section>
 
           <section v-if="hasResult" class="card space-y-4 p-5 sm:p-6">

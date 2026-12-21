@@ -254,18 +254,14 @@ onBeforeUnmount(() => void client.terminate())
 
 <template>
   <PageStub
-    title="تشخیص متن فارسی از تصویر (OCR)"
-    description="استخراج متن چاپی فارسی از تصویر با مدل Bina 0.4 Microscopy؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
+    title="تشخیص متن از تصویر"
+    description="استخراج متن چاپی فارسی از تصویر؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
     :icon="icon"
     tile="tile-sky"
   >
-    <ToolTabs kind="ocr" history-title="تاریخچه تشخیص متن (OCR)" source-label="تصویر">
+    <ToolTabs kind="ocr" history-title="تاریخچه تشخیص متن از تصویر" source-label="تصویر">
       <ModelGate model-id="bina-ocr">
         <div class="space-y-5">
-          <p class="callout text-xs leading-6">
-            <strong>هشدار مجوز:</strong> مدل Bina 0.4 Microscopy تحت مجوز CC BY-NC 4.0 (غیرتجاری) منتشر شده است؛ استفاده تجاری از این ابزار مجاز نیست و استفاده از آن نیازمند تأیید پروژه است.
-          </p>
-
           <section class="card space-y-4 p-5 sm:p-6">
             <label class="label" for="ocr-file">تصویر یا PDF ورودی (PNG، JPG، WebP، PDF)</label>
             <input id="ocr-file" type="file" accept="image/*,application/pdf,.pdf" class="file-input" @change="onFile" />
@@ -280,7 +276,7 @@ onBeforeUnmount(() => void client.terminate())
             <button type="button" class="btn btn-primary" :disabled="busy || !fileName" @click="recognize">
               {{ busy ? 'در حال تشخیص متن...' : 'تشخیص متن' }}
             </button>
-            <p v-if="busy" class="callout text-xs leading-6">تشخیص متن روی CPU ممکن است چند ثانیه تا چند دقیقه طول بکشد؛ لطفاً صفحه را نبندید.</p>
+            <p v-if="busy" class="callout text-xs leading-6">تشخیص متن روی پردازنده ممکن است چند ثانیه تا چند دقیقه طول بکشد؛ لطفاً صفحه را نبندید.</p>
           </section>
 
           <section v-if="fileName" class="card space-y-4 p-5 sm:p-6">

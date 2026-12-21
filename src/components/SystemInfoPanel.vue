@@ -8,10 +8,10 @@ const minutes = ref(4)
 
 const PROBLEM_TEXT: Record<GpuProblem, string> = {
   'insecure-context': 'صفحه روی HTTPS یا localhost باز نشده است.',
-  'api-missing': 'این سیستم WebGPU ندارد یا غیرفعال است.',
-  'no-adapter': 'سیستم هیچ کارت گرافیکی برای WebGPU پیدا نکرد.',
-  'software-adapter': 'سیستم فقط یک GPU نرم‌افزاری (شبیه‌سازی‌شده روی CPU) می‌بیند.',
-  error: 'دسترسی به WebGPU با خطا روبه‌رو شد.',
+  'api-missing': 'این سیستم کارت گرافیک ندارد یا غیرفعال است.',
+  'no-adapter': 'سیستم هیچ کارت گرافیک قابل استفاده‌ای پیدا نکرد.',
+  'software-adapter': 'سیستم فقط یک کارت گرافیک نرم‌افزاری (شبیه‌سازی‌شده روی پردازنده) می‌بیند.',
+  error: 'دسترسی به کارت گرافیک با خطا روبه‌رو شد.',
 }
 
 const gpuName = computed(() => {
@@ -20,7 +20,7 @@ const gpuName = computed(() => {
   return parts.length > 0 ? parts.join(' · ') : (report.value?.webglRenderer ?? 'نامشخص')
 })
 
-const splitterEngine = computed(() => (report.value?.gpu.usable ? 'GPU (WebGPU)' : 'CPU (WASM)'))
+const splitterEngine = computed(() => (report.value?.gpu.usable ? 'کارت گرافیک' : 'پردازنده'))
 
 function estimateText(tool: ToolId): string {
   const seconds = performanceLog.estimateSeconds(tool, minutes.value * 60)
@@ -69,7 +69,7 @@ onMounted(async () => {
         <dd dir="ltr" class="break-all text-sm font-semibold text-slate-700 dark:text-slate-200">{{ gpuName }}</dd>
       </div>
       <div class="flex items-baseline justify-between gap-2 border-b border-slate-200/70 py-2.5 dark:border-white/5">
-        <dt class="text-slate-500 dark:text-slate-400">WebGPU</dt>
+        <dt class="text-slate-500 dark:text-slate-400">کارت گرافیک</dt>
         <dd
           class="font-semibold"
           :class="report.gpu.usable ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'"
@@ -78,7 +78,7 @@ onMounted(async () => {
         </dd>
       </div>
       <div class="flex items-baseline justify-between gap-2 border-b border-slate-200/70 py-2.5 dark:border-white/5">
-        <dt class="text-slate-500 dark:text-slate-400">چندنخی WASM</dt>
+        <dt class="text-slate-500 dark:text-slate-400">چندرشته‌ای پردازنده</dt>
         <dd class="font-semibold">{{ report.crossOriginIsolated ? 'فعال' : 'غیرفعال' }}</dd>
       </div>
     </dl>
@@ -98,14 +98,14 @@ onMounted(async () => {
           </tr>
           <tr>
             <td class="px-4 py-3">تبدیل متن به گفتار</td>
-            <td class="px-4 py-3 font-semibold">CPU (WASM)</td>
+            <td class="px-4 py-3 font-semibold">پردازنده</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <p class="field-hint">
-      جداسازی صدا ابتدا WebGPU را امتحان می‌کند و در صورت نبودن به CPU برمی‌گردد. مدل گفتار فعلا همیشه روی CPU اجرا می‌شود.
+      جداسازی صدا ابتدا کارت گرافیک را امتحان می‌کند و در صورت نبودن به پردازنده برمی‌گردد. مدل گفتار فعلا همیشه روی پردازنده اجرا می‌شود.
     </p>
 
     <div class="card-soft space-y-3 p-4">
@@ -146,7 +146,7 @@ onMounted(async () => {
           >
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
           </svg>
-          GPU استفاده نمی‌شود: {{ report.gpu.problem ? PROBLEM_TEXT[report.gpu.problem] : '' }}
+          کارت گرافیک استفاده نمی‌شود: {{ report.gpu.problem ? PROBLEM_TEXT[report.gpu.problem] : '' }}
         </span>
       </summary>
       <ol class="space-y-2.5 text-xs leading-6 sm:text-sm">

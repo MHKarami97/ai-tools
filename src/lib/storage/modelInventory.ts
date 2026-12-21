@@ -36,7 +36,7 @@ class TtsModelSource implements ModelSource {
 
 class SplitterModelSource implements ModelSource {
   readonly id = 'splitter'
-  readonly label = 'مدل جداسازی صدا (Demucs)'
+  readonly label = 'مدل جداسازی صدا'
 
   async list(): Promise<StoredModel[]> {
     const buffer = await getCachedModel()
@@ -50,7 +50,7 @@ class SplitterModelSource implements ModelSource {
 
 class TinyAsrModelSource implements ModelSource {
   readonly id = 'tinyasr'
-  readonly label = 'مدل تبدیل گفتار به متن (TinyASR)'
+  readonly label = 'مدل تبدیل گفتار به متن'
 
   list(): Promise<StoredModel[]> {
     return listTinyAsrCache()

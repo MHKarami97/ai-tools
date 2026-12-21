@@ -87,7 +87,7 @@ onMounted(() => void loadFromQuery())
 <template>
   <PageStub
     title="شباهت معنایی متن"
-    description="سنجش میزان نزدیکی معنایی دو متن فارسی با مدل embedding مشترک E5؛ کاملاً محلی."
+    description="سنجش میزان نزدیکی معنایی دو متن فارسی با مدل بردار معنایی مشترک؛ کاملاً محلی."
     :icon="icon"
     tile="tile-violet"
   >

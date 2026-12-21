@@ -161,8 +161,8 @@ onBeforeUnmount(() => void client.terminate())
 
 <template>
   <PageStub
-    title="ترجمه متن (NLLB-200)"
-    description="ترجمه محلی متن بین زبان‌ها از جمله فارسی و انگلیسی با مدل NLLB-200؛ متن شما به سرور ارسال نمی‌شود."
+    title="ترجمه متن"
+    description="ترجمه محلی متن بین زبان‌ها از جمله فارسی و انگلیسی؛ متن شما به سرور ارسال نمی‌شود."
     :icon="icon"
     tile="tile-emerald"
   >
@@ -219,7 +219,7 @@ onBeforeUnmount(() => void client.terminate())
               </span>
             </div>
             <p v-if="busy" class="callout text-xs leading-6">
-              {{ progress || 'در حال آماده‌سازی مدل...' }} اجرای مدل روی CPU ممکن است زمان‌بر باشد؛ لطفاً صفحه را نبندید.
+              {{ progress || 'در حال آماده‌سازی مدل...' }} اجرای مدل روی پردازنده ممکن است زمان‌بر باشد؛ لطفاً صفحه را نبندید.
             </p>
             <p v-if="errorMessage" role="alert" class="callout callout-error text-sm">{{ errorMessage }}</p>
           </section>

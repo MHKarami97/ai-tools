@@ -308,7 +308,7 @@ class TinyAsrEngine {
       env: { now: () => performance.now() / 1000 },
     } as unknown as WebAssembly.Imports;
     const exports = new WebAssembly.Instance(module, imports).exports as unknown as EngineExports;
-    if (!exports.memory) throw new Error('حافظه موتور TinyASR در دسترس نیست.');
+    if (!exports.memory) throw new Error('حافظه موتور تشخیص گفتار در دسترس نیست.');
     this.memory = exports.memory;
     this.exports = exports;
     this.helperCount = 0;
@@ -338,12 +338,12 @@ class TinyAsrEngine {
   }
 
   private requireExports(): EngineExports {
-    if (!this.exports) throw new Error('موتور TinyASR آماده نیست.');
+    if (!this.exports) throw new Error('موتور تشخیص گفتار آماده نیست.');
     return this.exports;
   }
 
   private requireMemory(): WebAssembly.Memory {
-    if (!this.memory) throw new Error('حافظه موتور TinyASR آماده نیست.');
+    if (!this.memory) throw new Error('حافظه موتور تشخیص گفتار آماده نیست.');
     return this.memory;
   }
 
@@ -362,7 +362,7 @@ class TinyAsrEngine {
   private putBytes(bytes: Uint8Array): [number, number] {
     const exports = this.requireExports();
     const pointer = exports.tinyasr_alloc(bytes.length);
-    if (!pointer) throw new Error('حافظه کافی برای بارگذاری TinyASR وجود ندارد.');
+    if (!pointer) throw new Error('حافظه کافی برای بارگذاری مدل گفتار وجود ندارد.');
     this.memoryBytes().set(bytes, pointer);
     return [pointer, bytes.length];
   }
@@ -397,7 +397,7 @@ class TinyAsrEngine {
     try {
       const model = exports.tinyasr_load(modelPtr, modelLen, vadPtr, vadLen, errorPtr, 256);
       if (!model) {
-        throw new Error(this.readString(errorPtr) || 'بارگذاری مدل TinyASR ممکن نشد.');
+        throw new Error(this.readString(errorPtr) || 'بارگذاری مدل تشخیص گفتار ممکن نشد.');
       }
       if (paraData) {
         const [paraPtr, paraLen] = this.putBytes(new Uint8Array(paraData));
@@ -431,7 +431,7 @@ class TinyAsrEngine {
   startSession(language: string): void {
     this.discardSession();
     const exports = this.requireExports();
-    if (!this.model) throw new Error('مدل TinyASR بارگذاری نشده است.');
+    if (!this.model) throw new Error('مدل تشخیص گفتار بارگذاری نشده است.');
     const [languagesPtr, languagesLen] = this.putString(language);
     const [startPtr, startLen] = this.putString(language.split(',')[0]);
     try {
@@ -478,7 +478,7 @@ class TinyAsrEngine {
     onProgress: (done: number) => void,
   ): string {
     const exports = this.requireExports();
-    if (!this.model) throw new Error('مدل TinyASR بارگذاری نشده است.');
+    if (!this.model) throw new Error('مدل تشخیص گفتار بارگذاری نشده است.');
     this.discardSession();
 
     const totalSeconds = audio.length / TINYASR_SAMPLE_RATE;
@@ -523,9 +523,9 @@ class TinyAsrEngine {
     try {
       parsed = JSON.parse(this.readString(pointer));
     } catch {
-      throw new Error('پاسخ موتور TinyASR قابل خواندن نبود.');
+      throw new Error('پاسخ موتور تشخیص گفتار قابل خواندن نبود.');
     }
-    if (!Array.isArray(parsed)) throw new Error('پاسخ موتور TinyASR نامعتبر بود.');
+    if (!Array.isArray(parsed)) throw new Error('پاسخ موتور تشخیص گفتار نامعتبر بود.');
     return parsed as TinyAsrEvent[];
   }
 
@@ -534,9 +534,9 @@ class TinyAsrEngine {
     try {
       parsed = JSON.parse(this.readString(pointer));
     } catch {
-      throw new Error('نتیجه موتور TinyASR قابل خواندن نبود.');
+      throw new Error('نتیجه موتور تشخیص گفتار قابل خواندن نبود.');
     }
-    if (!Array.isArray(parsed)) throw new Error('نتیجه موتور TinyASR نامعتبر بود.');
+    if (!Array.isArray(parsed)) throw new Error('نتیجه موتور تشخیص گفتار نامعتبر بود.');
     return parsed as TinyAsrWord[];
   }
 }
@@ -554,7 +554,7 @@ async function ensureEngine(): Promise<TinyAsrEngine> {
   if (engineInit) return engineInit;
 
   engineInit = (async () => {
-    post({ type: 'status', message: 'در حال آماده‌سازی موتور TinyASR...' });
+    post({ type: 'status', message: 'در حال آماده‌سازی موتور تشخیص گفتار...' });
     const threads =
       scope.crossOriginIsolated && typeof SharedArrayBuffer === 'function'
         ? Math.min(4, scope.navigator.hardwareConcurrency || 1)
@@ -593,7 +593,7 @@ async function ensureModel(): Promise<void> {
     const current = await ensureEngine();
     let lastPostAt = 0;
     const gz = await fetchAsset(`${TINYASR_MODEL_FILE}.gz`, {
-      onNetworkStart: () => post({ type: 'status', message: 'در حال دانلود مدل TinyASR...' }),
+      onNetworkStart: () => post({ type: 'status', message: 'در حال دانلود مدل تشخیص گفتار...' }),
       onProgress: (loaded, total) => {
         const now = performance.now();
         if (now - lastPostAt < 150 && !(total > 0 && loaded >= total)) return;
@@ -601,9 +601,9 @@ async function ensureModel(): Promise<void> {
         post({ type: 'model-progress', loaded, total });
       },
     });
-    post({ type: 'status', message: 'در حال بارگذاری مدل TinyASR...' });
+    post({ type: 'status', message: 'در حال بارگذاری مدل تشخیص گفتار...' });
     const modelData = await gunzip(gz);
-    if (!vadData) throw new Error('داده‌های تشخیص سکوت TinyASR در دسترس نیست.');
+    if (!vadData) throw new Error('داده‌های تشخیص سکوت در دسترس نیست.');
     current.loadModel(modelData, vadData, paraData, TINYASR_MODEL_FILE);
     vadData = null;
     paraData = null;

@@ -200,7 +200,7 @@ async function detectPage(page: number): Promise<void> {
   entry.height = canvas.height
   const result = await detectTables(canvas, Math.min(0.95, detectionThreshold.value))
   entry.tables = result.tables
-  backendLabel.value = result.backend === 'webgpu' ? 'WebGPU' : 'WASM (CPU)'
+  backendLabel.value = result.backend === 'webgpu' ? 'کارت گرافیک' : 'پردازنده'
   if (page === currentPage.value) currentPageCanvas = canvas
 }
 
@@ -265,7 +265,7 @@ async function extractSelected(): Promise<void> {
     currentPageCanvas = canvas
     const crop = cropTable(canvas, item.table)
     const result = await recognizeStructure(crop.canvas, structureThreshold.value)
-    backendLabel.value = result.backend === 'webgpu' ? 'WebGPU' : 'WASM (CPU)'
+    backendLabel.value = result.backend === 'webgpu' ? 'کارت گرافیک' : 'پردازنده'
     structureCount.value = result.items.length
     const built = buildGrid(result.items, crop.canvas.width, crop.canvas.height)
     const previous = previousCounts()
@@ -570,7 +570,7 @@ onBeforeUnmount(() => closeSource())
 <template>
   <PageStub
     title="تشخیص جدول و استخراج ساختار"
-    description="جدول‌های موجود در تصویر یا PDF را تشخیص دهید، سپس ردیف‌ها، ستون‌ها، سرستون‌ها و خانه‌های ادغام‌شده را استخراج کنید و خروجی CSV یا Excel بگیرید؛ پردازش کاملاً محلی انجام می‌شود."
+    description="جدول‌های موجود در تصویر یا سند را تشخیص دهید، سپس ردیف‌ها، ستون‌ها، سرستون‌ها و خانه‌های ادغام‌شده را استخراج کنید و خروجی اکسل یا CSV بگیرید؛ پردازش کاملاً محلی انجام می‌شود."
     :icon="icon"
     tile="tile-emerald"
   >
@@ -706,7 +706,7 @@ onBeforeUnmount(() => closeSource())
                 تعداد ردیف‌ها یا ستون‌ها بیش از حد پشتیبانی بود و شبکه به ۳۲ ردیف/ستون محدود شد.
               </p>
               <p class="field-hint">
-                متن خانه‌ها را مدل نمی‌خواند؛ هر خانه یک ورودی است که می‌توانید خودتان پر کنید یا متن را از ابزار OCR بردارید. ستون‌ها و ردیف‌های سرصفحه با رنگ آبی مشخص شده‌اند.
+                متن خانه‌ها را مدل نمی‌خواند؛ هر خانه یک ورودی است که می‌توانید خودتان پر کنید یا متن را از ابزار تشخیص متن از تصویر بردارید. ستون‌ها و ردیف‌های سرصفحه با رنگ آبی مشخص شده‌اند.
               </p>
 
               <div class="overflow-auto">
@@ -735,7 +735,7 @@ onBeforeUnmount(() => closeSource())
 
               <div class="flex flex-wrap gap-2">
                 <button type="button" class="btn btn-secondary btn-sm" :disabled="!canExport" @click="downloadCsv">دانلود CSV</button>
-                <button type="button" class="btn btn-secondary btn-sm" :disabled="!canExport" @click="downloadXlsx">دانلود Excel (XLSX)</button>
+                <button type="button" class="btn btn-secondary btn-sm" :disabled="!canExport" @click="downloadXlsx">دانلود اکسل</button>
                 <button type="button" class="btn btn-secondary btn-sm" :disabled="!canExport" @click="copyCsv">
                   {{ copied ? 'کپی شد' : 'کپی در حافظهٔ موقت' }}
                 </button>

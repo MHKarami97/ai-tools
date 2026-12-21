@@ -14,7 +14,7 @@ const toolGroups = categories.map((category) => ({
 
 const trustChips = [
   'بدون آپلود فایل',
-  'پردازش WebGPU و WASM',
+  'پردازش روی کارت گرافیک یا پردازندهٔ دستگاه',
   'قابل نصب روی موبایل',
   'رایگان و متن‌باز',
 ]

@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
 <template>
   <PageStub
     title="تبدیل متن به گفتار Tiny Ava"
-    description="تبدیل سریع متن فارسی و انگلیسی به گفتار با مدل سبک Tiny Ava v2 و سه صدای طبیعی؛ بدون کلون صدا و کاملاً آفلاین."
+    description="تبدیل سریع متن فارسی و انگلیسی به گفتار با مدل سبک و سه صدای طبیعی؛ بدون کلون صدا و کاملاً آفلاین."
     :icon="icon"
     tile="tile-emerald"
   >
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
               <pre dir="ltr" class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-100 p-3 text-start dark:bg-white/5">{{ phones }}</pre>
             </details>
             <p class="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
-              مدل Tiny Ava ساختار معماری دیگری نسبت به Pocket-TTS دارد و ابزار قبلی «تبدیل متن به گفتار» بدون تغییر باقی می‌ماند.
+              مدل Tiny Ava ساختار معماری دیگری نسبت به ابزار تبدیل متن به گفتار دارد و ابزار قبلی «تبدیل متن به گفتار» بدون تغییر باقی می‌ماند.
             </p>
           </section>
         </div>

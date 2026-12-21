@@ -184,7 +184,7 @@ class SttJob {
     const threads = new ThreadConfigurator().apply(this.settings.threadShare);
     send({
       type: 'status',
-      message: `حالت ${this.settings.label}: ${threads} نخ CPU${self.crossOriginIsolated ? '' : ' (صفحه isolated نیست)'}`,
+      message: `حالت ${this.settings.label}: ${threads} رشتهٔ پردازنده${self.crossOriginIsolated ? '' : ' (صفحه isolated نیست)'}`,
     });
 
     if (this.request.audio.length === 0) {
@@ -221,7 +221,7 @@ class SttJob {
       } catch (error) {
         lastError = error;
         if (attempt.device === 'webgpu') {
-          send({ type: 'status', message: 'WebGPU کار نکرد، اجرای دوباره با WASM...' });
+          send({ type: 'status', message: 'اجرای کارت گرافیک ممکن نشد، اجرای دوباره با پردازنده...' });
         }
       }
     }
@@ -257,7 +257,7 @@ class SttJob {
 
     send({
       type: 'status',
-      message: device === 'webgpu' ? 'تشخیص متن با WebGPU...' : 'تشخیص متن با WASM...',
+      message: device === 'webgpu' ? 'تشخیص متن روی کارت گرافیک...' : 'تشخیص متن روی پردازنده...',
     });
 
     for (const [index, audioWindow] of windows.entries()) {

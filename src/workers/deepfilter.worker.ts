@@ -60,14 +60,14 @@ class DenoiseRunner {
     const frames = spectrum.frames
     const features = computeFeatures(spectrum)
 
-    await onProgress?.('اجرای شبکه DeepFilterNet3...')
+    await onProgress?.('در حال پردازش حذف نویز...')
     const output = await model.session.run({
       feat_erb: new ort.Tensor('float32', features.featErb, [1, 1, frames, 32]),
       feat_spec: new ort.Tensor('float32', features.featSpec, [1, 2, frames, 96]),
     })
     const maskTensor = output.erb_mask ?? output[model.session.outputNames[0]]
     const coefTensor = output.df_coefs ?? output[model.session.outputNames[1]]
-    if (!maskTensor || !coefTensor) throw new Error('خروجی شبکه DeepFilterNet3 در دسترس نیست.')
+    if (!maskTensor || !coefTensor) throw new Error('خروجی مدل حذف نویز در دسترس نیست.')
 
     await onProgress?.('اعمال فیلتر و بازسازی صدا...')
     const enhanced = applyNetworkOutput(

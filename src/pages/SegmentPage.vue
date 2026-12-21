@@ -345,7 +345,7 @@ onBeforeUnmount(() => void client.terminate())
 
 <template>
   <PageStub
-    title="جداسازی اشیا با کلیک (SAM)"
+    title="جداسازی اشیا با کلیک"
     description="با کلیک روی شیء موردنظر، دقیقاً همان ناحیه را جداسازی کنید و ماسک یا تصویر بدون پس‌زمینه بگیرید؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
     :icon="icon"
     tile="tile-violet"
@@ -390,7 +390,7 @@ onBeforeUnmount(() => void client.terminate())
               </button>
             </div>
             <p v-if="busy" class="callout text-xs leading-6">
-              رمزگذاری تصویر روی CPU ممکن است ۵ تا ۲۰ ثانیه طول بکشد؛ لطفاً صفحه را نبندید.
+              رمزگذاری تصویر روی پردازنده ممکن است ۵ تا ۲۰ ثانیه طول بکشد؛ لطفاً صفحه را نبندید.
             </p>
           </section>
 

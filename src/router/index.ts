@@ -2,9 +2,9 @@ import { createRouter, createWebHistory } from "vue-router";
 import { features } from "@/config/features";
 
 const DEFAULT_TITLE =
-  "ابزارهای هوش مصنوعی آفلاین · تبدیل متن به گفتار، ویس به متن و جداسازی صدا";
+  "ابزارهای هوش مصنوعی آفلاین فارسی · صدا، متن و تصویر";
 const DEFAULT_DESCRIPTION =
-  "تبدیل متن به گفتار فارسی با کلون صدا، تبدیل ویس به متن با Whisper و جداسازی صدای خواننده از موسیقی، کاملاً در سیستم و آفلاین. بدون آپلود فایل، با پردازش WebGPU و WASM و حفظ حریم خصوصی.";
+  "ابزارهای هوش مصنوعی فارسی برای صدا، متن و تصویر: تبدیل متن به گفتار با کلون صدا، تبدیل ویس به متن، جداسازی صدا، خلاصه‌سازی، ترجمه، تشخیص متن از تصویر، حذف پس‌زمینه، تشخیص چهره و ناشناس‌سازی اطلاعات شخصی. همهٔ پردازش‌ها روی دستگاه شما و بدون آپلود فایل انجام می‌شود.";
 const SITE_ORIGIN = "https://ai-tools.mhkarami97.ir";
 const DEFAULT_ROBOTS =
   "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
@@ -22,7 +22,10 @@ export const router = createRouter({
           : `${feature.label} · ابزارهای هوش مصنوعی آفلاین`,
       description:
         feature.name === "home" ? DEFAULT_DESCRIPTION : feature.description,
-      robots: feature.name === "offline" ? "noindex, follow" : DEFAULT_ROBOTS,
+      robots:
+        ["offline", "settings", "history"].includes(feature.name)
+          ? "noindex, follow"
+          : DEFAULT_ROBOTS,
     },
   })),
   scrollBehavior(to, _from, savedPosition) {

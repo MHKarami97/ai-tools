@@ -117,7 +117,7 @@ async function runEstimate(source: HTMLCanvasElement): Promise<void> {
   const pose = await estimatePose(source, mode.value, threshold.value)
   result.value = pose
   personCount.value = pose.persons.length
-  backendLabel.value = pose.backend === 'webgpu' ? 'WebGPU' : 'WASM (CPU)'
+  backendLabel.value = pose.backend === 'webgpu' ? 'کارت گرافیک' : 'پردازنده'
   if (repEnabled.value) {
     repState.value = counter.update(pose.persons[0] ?? null, threshold.value)
   }

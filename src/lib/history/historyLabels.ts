@@ -19,15 +19,15 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   summarize: 'خلاصه‌سازی متن فارسی',
   rewrite: 'بازنویسی و ساده‌سازی متن',
   grammar: 'ویرایش نگارشی و املایی متن',
-  ocr: 'تشخیص متن فارسی از تصویر (OCR)',
+  ocr: 'تشخیص متن از تصویر',
   upscale: 'بزرگ‌نمایی تصویر',
   diarize: 'جداسازی گویندگان',
-  segment: 'جداسازی اشیا با کلیک (SAM)',
-  denoise: 'حذف نویز صدا (DeepFilterNet3)',
-  translate: 'ترجمه متن (NLLB-200)',
+  segment: 'جداسازی اشیا با کلیک',
+  denoise: 'حذف نویز صدا',
+  translate: 'ترجمه متن',
   'face-blur': 'تشخیص چهره، دست و انسان + محو چهره',
   'head-anonymize': 'تشخیص سر و ناشناس‌سازی',
-  inpaint: 'حذف شیء از تصویر (Inpainting)',
+  inpaint: 'حذف شیء از تصویر',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {

@@ -142,8 +142,8 @@ onBeforeUnmount(() => {
 
 <template>
   <PageStub
-    title="بزرگ‌نمایی تصویر (Real-ESRGAN)"
-    description="بزرگ‌نمایی ۴ برابری تصویر با مدل Real-ESRGAN و پردازش کاشی‌کاری‌شده؛ کاملاً محلی روی دستگاه شما."
+    title="بزرگ‌نمایی تصویر"
+    description="بزرگ‌نمایی ۴ برابری تصویر و پردازش کاشی‌کاری‌شده؛ کاملاً محلی روی دستگاه شما."
     :icon="icon"
     tile="tile-emerald"
   >

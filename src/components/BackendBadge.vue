@@ -4,7 +4,7 @@ import type { RuntimeInfo } from '@/workers/protocol'
 
 const props = defineProps<{ info: RuntimeInfo }>()
 
-const label = computed(() => (props.info.backend === 'webgpu' ? 'WebGPU' : 'WASM'))
+const label = computed(() => (props.info.backend === 'webgpu' ? 'کارت گرافیک' : 'پردازنده'))
 const isSlow = computed(
   () => props.info.backend === 'wasm' && (!props.info.crossOriginIsolated || props.info.hardwareConcurrency < 4),
 )
@@ -23,7 +23,7 @@ const isSlow = computed(
       </span>
     </p>
     <p v-if="isSlow" role="alert" class="rounded-lg bg-amber-100 px-3 py-2 text-amber-900">
-      اجرا روی WASM بدون چندرشته‌ای یا با هسته‌های کم انجام می‌شود و ممکن است کند باشد.
+      اجرا روی پردازنده بدون چندرشته‌ای یا با هسته‌های کم انجام می‌شود و ممکن است کند باشد.
     </p>
   </div>
 </template>

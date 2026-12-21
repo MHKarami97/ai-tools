@@ -207,7 +207,7 @@ async function analyzePage(page: number): Promise<void> {
   entry.width = result.width
   entry.height = result.height
   entry.detections = result.detections
-  backendLabel.value = result.backend === 'webgpu' ? 'WebGPU' : 'WASM (CPU)'
+  backendLabel.value = result.backend === 'webgpu' ? 'کارت گرافیک' : 'پردازنده'
   if (page === currentPage.value) pageCanvas = canvas
 }
 

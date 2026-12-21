@@ -190,7 +190,7 @@ onMounted(() => {
             </div>
             <label class="label" for="semsearch-file">افزودن فایل متنی یا PDF (TXT، MD، CSV، JSON، SRT، VTT، PDF)</label>
             <input id="semsearch-file" type="file" multiple accept=".txt,.md,.markdown,.csv,.json,.srt,.vtt,.pdf,text/*,application/pdf" class="file-input" @change="onFiles" />
-            <p class="field-hint">متن فایل‌های متنی و PDF به‌صورت محلی روی دستگاه شما استخراج می‌شود. برای PDFهای اسکن‌شده از ابزار OCR استفاده کنید.</p>
+            <p class="field-hint">متن فایل‌های متنی و PDF به‌صورت محلی روی دستگاه شما استخراج می‌شود. برای PDFهای اسکن‌شده از ابزار تشخیص متن از تصویر استفاده کنید.</p>
             <label class="label" for="semsearch-docs">یا متن اسناد را جای‌گذاری کنید (هر سند را با یک خط «### نام سند» جدا کنید)</label>
             <textarea id="semsearch-docs" v-model="documentsText" dir="auto" rows="7" class="input min-h-40 resize-y leading-8" placeholder="### سند اول&#10;متن سند...&#10;&#10;### سند دوم&#10;متن سند" />
             <div class="flex flex-wrap items-center gap-2">

@@ -107,7 +107,7 @@ export class TinyAsrClient {
       this.handleMessage(event.data);
     };
     worker.onerror = (event) => {
-      this.fail(new Error(event.message || 'خطا در Worker TinyASR'));
+      this.fail(new Error(event.message || 'خطا در موتور تشخیص گفتار'));
     };
     return worker;
   }

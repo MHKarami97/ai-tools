@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
 <template>
   <PageStub
     title="حذف پس‌زمینه تصویر"
-    description="حذف خودکار پس‌زمینه عکس و خروجی PNG شفاف با مدل RMBG-1.4؛ پردازش کامل روی دستگاه."
+    description="حذف خودکار پس‌زمینه عکس و خروجی PNG شفاف؛ پردازش کامل روی دستگاه."
     :icon="icon"
     tile="tile-violet"
   >

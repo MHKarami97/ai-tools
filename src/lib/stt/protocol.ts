@@ -10,8 +10,8 @@ export interface SttEngineOption {
 }
 
 export const STT_ENGINES: readonly SttEngineOption[] = [
-  { id: 'tinyasr', label: 'سبک و سریع — TinyASR فارسی' },
-  { id: 'whisper', label: 'دقیق — Whisper Large v3 Turbo' },
+  { id: 'tinyasr', label: 'سبک و سریع — مدل فارسی' },
+  { id: 'whisper', label: 'دقیق — مدل چندزبانه' },
 ];
 
 export type ExecutionProfile = 'smooth' | 'balanced' | 'fast';
@@ -27,9 +27,9 @@ export interface SttLanguageOption {
 }
 
 export const STT_EXECUTION_PROFILES: readonly ExecutionProfileOption[] = [
-  { id: 'smooth', label: 'روان (CPU سبک، کندتر)' },
-  { id: 'balanced', label: 'متعادل (WebGPU، نصف هسته‌ها)' },
-  { id: 'fast', label: 'سریع (WebGPU، بیشترین منابع)' },
+  { id: 'smooth', label: 'روان (پردازنده، کندتر)' },
+  { id: 'balanced', label: 'متعادل (کارت گرافیک، نصف هسته‌ها)' },
+  { id: 'fast', label: 'سریع (کارت گرافیک، بیشترین منابع)' },
 ];
 
 export const STT_LANGUAGES: readonly SttLanguageOption[] = [
