@@ -140,7 +140,7 @@ watch(
         type="search"
         dir="auto"
         aria-label="جستجو در تاریخچه"
-        placeholder="جستجو در تاریخچه..."
+        placeholder="جستجو در تاریخچه"
         class="input ps-10"
       />
     </div>

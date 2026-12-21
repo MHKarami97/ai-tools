@@ -901,7 +901,7 @@ function onTranscribeProgress(progress: TimedTranscribeProgress): void {
       progress.total > 0 ? (progress.done / progress.total) * 100 : 0;
     transcribeStatus.value =
       progress.done >= progress.total
-        ? "در حال نهایی‌سازی..."
+        ? "در حال نهایی‌سازی"
         : `در حال تشخیص متن: بخش ${progress.done + 1} از ${progress.total}`;
     return;
   }
@@ -911,7 +911,7 @@ function onTranscribeProgress(progress: TimedTranscribeProgress): void {
     downloadPercent.value = percent;
     transcribeStatus.value =
       progress.done >= 1
-        ? "در حال نهایی‌سازی..."
+        ? "در حال نهایی‌سازی"
         : `در حال تشخیص متن: ${Math.round(percent)}٪`;
     return;
   }
@@ -925,7 +925,7 @@ async function transcribe(): Promise<void> {
 
   isTranscribing.value = true;
   downloadPercent.value = 0;
-  transcribeStatus.value = "آماده‌سازی صدا...";
+  transcribeStatus.value = "آماده‌سازی صدا";
   const selected: TimeRange = { start: rangeStart.value, end: rangeEnd.value };
 
   try {
@@ -1117,12 +1117,12 @@ function tickPreview(): void {
 
 function onExportProgress(phase: string, fraction: number): void {
   if (phase === "prepare") {
-    exportStatus.value = "بررسی انکودرهای سیستم...";
+    exportStatus.value = "بررسی انکودرهای سیستم";
   } else if (phase === "render") {
     exportStatus.value = `در حال رندر فریم‌ها... ${Math.round(fraction * 100)}٪ (تب را باز نگه دارید)`;
     exportPercent.value = fraction * 100;
   } else {
-    exportStatus.value = "در حال نهایی‌سازی فایل...";
+    exportStatus.value = "در حال نهایی‌سازی فایل";
     exportPercent.value = 100;
   }
 }
@@ -1141,7 +1141,7 @@ async function exportVideo(): Promise<void> {
   isExporting.value = true;
   exportFailed.value = false;
   exportPercent.value = 0;
-  exportStatus.value = "شروع...";
+  exportStatus.value = "شروع";
   exporter = new LyricVideoExporter();
   audioEl.value?.pause();
 

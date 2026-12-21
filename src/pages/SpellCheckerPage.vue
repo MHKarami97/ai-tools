@@ -124,7 +124,7 @@ onMounted(() => void loadFromQuery())
               dir="auto"
               rows="7"
               class="input min-h-40 resize-y leading-8"
-              placeholder="متن فارسی خود را بنویسید تا واژه‌های مشکوک مشخص شوند..."
+              placeholder="متن فارسی خود را بنویسید تا واژه‌های مشکوک مشخص شوند"
             />
             <p v-if="errorMessage" role="alert" class="callout callout-error text-sm">{{ errorMessage }}</p>
             <div class="flex flex-wrap gap-2">

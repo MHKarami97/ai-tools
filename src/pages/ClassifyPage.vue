@@ -112,7 +112,7 @@ onMounted(() => void loadFromQuery())
             <div class="grid gap-4 md:grid-cols-2">
               <label class="space-y-1.5">
                 <span class="label">متن</span>
-                <textarea v-model="text" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن مورد نظر..." />
+                <textarea v-model="text" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن مورد نظر" />
               </label>
               <label class="space-y-1.5">
                 <span class="label">برچسب‌ها (هر کدام در یک خط)</span>

@@ -489,7 +489,7 @@ async function buildExports(
   try {
     if (isTrimEnabled.value) {
       statusText.value = "در حال حذف بخش‌های خالی";
-      statusDetail.value = "تشخیص سکوت در استم‌ها...";
+      statusDetail.value = "تشخیص سکوت در استم‌ها";
       progressPercent.value = 100;
       await yieldToUi();
     }
@@ -509,7 +509,7 @@ async function buildExports(
     );
 
     statusText.value = "در حال ساخت خروجی";
-    statusDetail.value = "کدگذاری MP3...";
+    statusDetail.value = "کدگذاری MP3";
     await yieldToUi();
 
     let vocalsBlob: Blob;
@@ -570,7 +570,7 @@ async function startSeparation(): Promise<void> {
   isProcessing.value = true;
   resetOutputs();
   statusText.value = "در حال خواندن فایل";
-  statusDetail.value = "رمزگشایی صدا...";
+  statusDetail.value = "رمزگشایی صدا";
   progressPercent.value = 2;
 
   try {
@@ -700,7 +700,7 @@ async function resumeEntry(id: number): Promise<void> {
 
   isExporting.value = true;
   statusText.value = "در حال بارگذاری از تاریخچه";
-  statusDetail.value = "خواندن فایل‌های ذخیره‌شده...";
+  statusDetail.value = "خواندن فایل‌های ذخیره‌شده";
   progressPercent.value = 100;
 
   try {

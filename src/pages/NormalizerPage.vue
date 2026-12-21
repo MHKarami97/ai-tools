@@ -130,7 +130,7 @@ onMounted(() => void loadFromQuery())
             dir="auto"
             rows="7"
             class="input min-h-40 resize-y leading-8"
-            placeholder="متن فارسی خود را اینجا بنویسید یا جای‌گذاری کنید..."
+            placeholder="متن فارسی خود را اینجا بنویسید یا جای‌گذاری کنید"
           />
 
           <fieldset class="space-y-3">

@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
         <div class="space-y-5">
           <section class="card space-y-4 p-5 sm:p-6">
             <label for="tinyava-text" class="label">متن</label>
-            <textarea id="tinyava-text" v-model="text" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن فارسی یا انگلیسی..." />
+            <textarea id="tinyava-text" v-model="text" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن فارسی یا انگلیسی" />
 
             <div class="grid gap-3 sm:grid-cols-2">
               <label class="space-y-1.5">

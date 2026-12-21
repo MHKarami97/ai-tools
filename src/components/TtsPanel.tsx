@@ -82,7 +82,7 @@ export function TtsPanel() {
           rows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="متن را اینجا وارد کنید..."
+          placeholder="متن را اینجا وارد کنید"
         />
       </div>
 
@@ -93,7 +93,7 @@ export function TtsPanel() {
           rows={2}
           value={phonemes}
           onChange={(e) => setPhonemes(e.target.value)}
-          placeholder="فونم لاتین..."
+          placeholder="فونم لاتین"
         />
       </div>
 

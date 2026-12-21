@@ -108,7 +108,7 @@ onBeforeUnmount(() => void client.terminate())
             <TextFileInput @loaded="(payload) => (text = payload.text.slice(0, MAX_INPUT_CHARS))" />
             <label class="space-y-1.5" for="grammar-text">
               <span class="label">متن اصلی (حداکثر {{ MAX_INPUT_CHARS }} نویسه)</span>
-              <textarea id="grammar-text" v-model="text" dir="auto" rows="8" :maxlength="MAX_INPUT_CHARS" class="input min-h-44 resize-y leading-8" placeholder="متن خود را اینجا بنویسید..." />
+              <textarea id="grammar-text" v-model="text" dir="auto" rows="8" :maxlength="MAX_INPUT_CHARS" class="input min-h-44 resize-y leading-8" placeholder="متن خود را اینجا بنویسید" />
             </label>
             <button type="button" class="btn btn-primary" :disabled="busy" @click="proofread">
               {{ busy ? 'در حال ویرایش...' : 'ویرایش کن' }}

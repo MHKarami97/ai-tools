@@ -99,14 +99,14 @@ onMounted(() => void loadFromQuery())
               <div class="space-y-3">
                 <label class="space-y-1.5">
                   <span class="label">متن اول</span>
-                  <textarea v-model="textA" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن اول..." />
+                  <textarea v-model="textA" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن اول" />
                 </label>
                 <TextFileInput label="بارگذاری متن اول از فایل یا PDF" @loaded="(payload) => (textA = payload.text)" />
               </div>
               <div class="space-y-3">
                 <label class="space-y-1.5">
                   <span class="label">متن دوم</span>
-                  <textarea v-model="textB" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن دوم..." />
+                  <textarea v-model="textB" dir="auto" rows="6" class="input min-h-36 resize-y leading-8" placeholder="متن دوم" />
                 </label>
                 <TextFileInput label="بارگذاری متن دوم از فایل یا PDF" @loaded="(payload) => (textB = payload.text)" />
               </div>

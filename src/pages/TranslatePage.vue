@@ -207,7 +207,7 @@ onBeforeUnmount(() => void client.terminate())
                 rows="8"
                 :maxlength="MAX_INPUT_CHARS"
                 class="input min-h-44 resize-y leading-8"
-                placeholder="متن خود را اینجا جای‌گذاری کنید..."
+                placeholder="متن خود را اینجا جای‌گذاری کنید"
               />
             </label>
             <div class="flex flex-wrap items-center gap-3">

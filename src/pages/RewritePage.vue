@@ -129,7 +129,7 @@ onBeforeUnmount(() => void client.terminate())
             <TextFileInput @loaded="(payload) => (text = payload.text.slice(0, MAX_INPUT_CHARS))" />
             <label class="space-y-1.5" for="rewrite-text">
               <span class="label">متن اصلی (حداکثر {{ MAX_INPUT_CHARS }} نویسه)</span>
-              <textarea id="rewrite-text" v-model="text" dir="auto" rows="8" :maxlength="MAX_INPUT_CHARS" class="input min-h-44 resize-y leading-8" placeholder="متن خود را اینجا بنویسید..." />
+              <textarea id="rewrite-text" v-model="text" dir="auto" rows="8" :maxlength="MAX_INPUT_CHARS" class="input min-h-44 resize-y leading-8" placeholder="متن خود را اینجا بنویسید" />
             </label>
             <div class="flex flex-wrap items-end gap-3">
               <label class="min-w-52 flex-1 space-y-1.5">
