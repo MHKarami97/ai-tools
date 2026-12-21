@@ -207,6 +207,26 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'pyannote-segmentation-3',
+    name: 'جداسازی گویندگان Pyannote',
+    nameEn: 'Pyannote Segmentation 3.0',
+    description: 'تشخیص گفتار و جداسازی گویندگان در فایل صوتی به صورت کاملاً محلی.',
+    version: 'onnx-community/pyannote-segmentation-3.0 (quantized)',
+    repo: 'onnx-community/pyannote-segmentation-3.0',
+    files: [{ path: 'onnx/model_quantized.onnx', size: 1542308 }],
+    approxSize: 1542308,
+    license: {
+      name: 'MIT',
+      url: 'https://huggingface.co/onnx-community/pyannote-segmentation-3.0',
+      commercial: true,
+    },
+    backends: ['wasm'],
+    hardware: 'حدود ۱۵۰ مگابایت رم آزاد؛ CPU چند هسته‌ای',
+    tools: [{ name: 'diarize', label: 'جداسازی گویندگان در فایل صوتی' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

@@ -163,6 +163,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/UpscalePage.vue'),
   },
   {
+    path: '/diarize',
+    name: 'diarize',
+    label: 'جداسازی گویندگان',
+    description: 'تشخیص بخش‌های گفتار و تفکیک گویندگان در فایل صوتی به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/DiarizePage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

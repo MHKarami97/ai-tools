@@ -128,3 +128,10 @@ export type UpscaleEntryState = {
   height: number
   scale: number
 }
+
+export type DiarizationEntryState = {
+  fileName: string
+  duration: number
+  speakerCount: number
+  segments: ReadonlyArray<{ speaker: number; start: number; end: number }>
+}
