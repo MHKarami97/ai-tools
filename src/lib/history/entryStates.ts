@@ -174,3 +174,22 @@ export type InpaintEntryState = {
   height: number
   brushSize: number
 }
+
+export type PoseEntryState = {
+  fileName: string
+  width: number
+  height: number
+  mode: 'single' | 'multi'
+  threshold: number
+  showKeypoints: boolean
+  showConnections: boolean
+  showBoxes: boolean
+  personCount: number
+  exercise: 'squat' | 'pushup' | 'curl' | 'jumping-jack'
+  repCount: number
+  persons: ReadonlyArray<{
+    keypoints: ReadonlyArray<{ x: number; y: number; score: number }>
+    box: { x: number; y: number; width: number; height: number } | null
+    score: number
+  }>
+}

@@ -226,6 +226,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/InpaintPage.vue'),
   },
   {
+    path: '/pose',
+    name: 'pose',
+    label: 'تشخیص وضعیت بدن و شمارش حرکت',
+    description: 'تشخیص مفاصل و اسکلت بدن در حالت تک‌نفره و چندنفره و شمارش تکرار حرکت ورزشی به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/PosePage.vue'),
+  },
+  {
     path: '/audio',
     name: 'audio',
     label: 'صدا و گفتار',

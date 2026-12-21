@@ -25,6 +25,7 @@ export type HistoryKind =
   | 'face-blur'
   | 'head-anonymize'
   | 'inpaint'
+  | 'pose'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -50,6 +51,7 @@ export type HistoryStage =
   | 'face-blurred'
   | 'head-anonymized'
   | 'inpainted'
+  | 'pose-estimated'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 
