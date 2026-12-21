@@ -45,6 +45,29 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'depth-anything-v2-small',
+    name: 'تخمین عمق Depth Anything V2 Small',
+    nameEn: 'Depth Anything V2 Small',
+    description: 'تخمین عمق تک‌تصویری و ساخت نقشه عمق رنگی؛ نسخه q4f16 برای WebGPU و int8 برای WASM.',
+    version: 'v2-small / q4f16 + quantized',
+    repo: 'onnx-community/depth-anything-v2-small',
+    files: [
+      { path: 'onnx/model_q4f16.onnx', size: 19126267 },
+      { path: 'onnx/model_quantized.onnx', size: 27258801 },
+    ],
+    approxSize: 46385068,
+    license: {
+      name: 'Apache-2.0',
+      url: 'https://huggingface.co/onnx-community/depth-anything-v2-small',
+      commercial: true,
+    },
+    backends: ['webgpu', 'wasm'],
+    hardware: 'WebGPU برای نسخه q4f16؛ fallback خودکار به WASM با نسخه int8',
+    tools: [{ name: 'depth', label: 'تخمین عمق تصویر' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

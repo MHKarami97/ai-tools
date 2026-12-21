@@ -8,6 +8,7 @@ export type HistoryKind =
   | 'normalizer'
   | 'spellcheck'
   | 'bgremove'
+  | 'depth'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -17,6 +18,7 @@ export type HistoryStage =
   | 'normalized'
   | 'checked'
   | 'bg-removed'
+  | 'depth-estimated'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 

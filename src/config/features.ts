@@ -73,6 +73,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/BgRemovePage.vue'),
   },
   {
+    path: '/depth',
+    name: 'depth',
+    label: 'تخمین عمق تصویر',
+    description: 'ساخت نقشه عمق از یک تصویر و برجسته‌سازی اشیا',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/DepthPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',
