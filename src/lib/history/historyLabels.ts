@@ -21,6 +21,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   segment: 'جداسازی اشیا با کلیک (SAM)',
   denoise: 'حذف نویز صدا (DeepFilterNet3)',
   translate: 'ترجمه متن (NLLB-200)',
+  'face-blur': 'تشخیص چهره، دست و انسان + محو چهره',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -45,4 +46,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   segmented: 'شیء جداسازی شد',
   denoised: 'نویز صدا حذف شد',
   translated: 'ترجمه انجام شد',
+  'face-blurred': 'چهره‌ها محو شدند',
 }

@@ -296,6 +296,26 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'face-hand-person-detector',
+    name: 'تشخیص چهره، دست و انسان',
+    nameEn: 'Face/Hand/Person Detector Small (quantized)',
+    description: 'مدل سبک تشخیص چهره، دست و انسان در تصویر برای کادرگذاری و محو نواحی حساس؛ کاملاً محلی.',
+    version: 'tinylens/face-hand-person-detector-small (quantized ONNX)',
+    repo: 'tinylens/face-hand-person-detector-small',
+    files: [{ path: 'onnx/model_quantized.onnx', size: 14038482 }],
+    approxSize: 14038482,
+    license: {
+      name: 'Apache-2.0',
+      url: 'https://huggingface.co/tinylens/face-hand-person-detector-small',
+      commercial: true,
+    },
+    backends: ['webgpu', 'wasm'],
+    hardware: 'حدود ۳۰۰ مگابایت رم آزاد؛ پردازش روی CPU یا GPU',
+    tools: [{ name: 'face-blur', label: 'تشخیص چهره، دست و انسان + محو' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

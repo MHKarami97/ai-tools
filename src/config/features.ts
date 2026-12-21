@@ -199,6 +199,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/TranslatePage.vue'),
   },
   {
+    path: '/face-blur',
+    name: 'face-blur',
+    label: 'تشخیص چهره، دست و انسان + محو چهره',
+    description: 'تشخیص چهره، دست و انسان در تصویر و محو نواحی انتخاب‌شده به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/FaceBlurPage.vue'),
+  },
+  {
     path: '/audio',
     name: 'audio',
     label: 'صدا و گفتار',

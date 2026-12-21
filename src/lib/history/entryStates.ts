@@ -155,3 +155,15 @@ export type TranslationEntryState = {
   sourceLang: string
   targetLang: string
 }
+
+export type DetectionEntryState = {
+  fileName: string
+  width: number
+  height: number
+  detections: ReadonlyArray<{ label: string; score: number; box: [number, number, number, number] }>
+  threshold: number
+  strength: number
+  detected: Record<string, boolean>
+  blurred: Record<string, boolean>
+  mode: 'blur' | 'pixelate'
+}
