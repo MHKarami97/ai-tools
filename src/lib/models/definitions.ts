@@ -316,6 +316,26 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'head-detector',
+    name: 'تشخیص سر',
+    nameEn: 'Head Detector Small (quantized)',
+    description: 'مدل سبک تشخیص سر از هر زاویه (چهره، نیم‌رخ یا پشت سر) برای ناشناس‌سازی؛ کاملاً محلی.',
+    version: 'tinylens/head-detector-small (quantized ONNX)',
+    repo: 'tinylens/head-detector-small',
+    files: [{ path: 'onnx/model_quantized.onnx', size: 7103728 }],
+    approxSize: 7103728,
+    license: {
+      name: 'Apache-2.0',
+      url: 'https://huggingface.co/tinylens/head-detector-small',
+      commercial: true,
+    },
+    backends: ['webgpu', 'wasm'],
+    hardware: 'حدود ۲۰۰ مگابایت رم آزاد؛ پردازش روی CPU یا GPU',
+    tools: [{ name: 'head-anonymize', label: 'تشخیص سر و ناشناس‌سازی' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

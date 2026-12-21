@@ -208,6 +208,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/FaceBlurPage.vue'),
   },
   {
+    path: '/head-anonymize',
+    name: 'head-anonymize',
+    label: 'تشخیص سر و ناشناس‌سازی',
+    description: 'تشخیص سر از هر زاویه و محو یا پیکسلی‌کردن آن به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/HeadPage.vue'),
+  },
+  {
     path: '/audio',
     name: 'audio',
     label: 'صدا و گفتار',

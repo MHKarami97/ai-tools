@@ -22,6 +22,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   denoise: 'حذف نویز صدا (DeepFilterNet3)',
   translate: 'ترجمه متن (NLLB-200)',
   'face-blur': 'تشخیص چهره، دست و انسان + محو چهره',
+  'head-anonymize': 'تشخیص سر و ناشناس‌سازی',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -47,4 +48,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   denoised: 'نویز صدا حذف شد',
   translated: 'ترجمه انجام شد',
   'face-blurred': 'چهره‌ها محو شدند',
+  'head-anonymized': 'سرها ناشناس شدند',
 }

@@ -23,6 +23,7 @@ export type HistoryKind =
   | 'denoise'
   | 'translate'
   | 'face-blur'
+  | 'head-anonymize'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -46,6 +47,7 @@ export type HistoryStage =
   | 'denoised'
   | 'translated'
   | 'face-blurred'
+  | 'head-anonymized'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 
