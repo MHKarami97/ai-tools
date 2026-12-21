@@ -167,3 +167,10 @@ export type DetectionEntryState = {
   blurred: Record<string, boolean>
   mode: 'blur' | 'pixelate'
 }
+
+export type InpaintEntryState = {
+  fileName: string
+  width: number
+  height: number
+  brushSize: number
+}

@@ -23,6 +23,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   translate: 'ترجمه متن (NLLB-200)',
   'face-blur': 'تشخیص چهره، دست و انسان + محو چهره',
   'head-anonymize': 'تشخیص سر و ناشناس‌سازی',
+  inpaint: 'حذف شیء از تصویر (Inpainting)',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -49,4 +50,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   translated: 'ترجمه انجام شد',
   'face-blurred': 'چهره‌ها محو شدند',
   'head-anonymized': 'سرها ناشناس شدند',
+  inpainted: 'شیء حذف و پس‌زمینه بازسازی شد',
 }

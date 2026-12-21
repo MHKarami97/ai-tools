@@ -217,6 +217,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/HeadPage.vue'),
   },
   {
+    path: '/inpaint',
+    name: 'inpaint',
+    label: 'حذف شیء از تصویر (Inpainting)',
+    description: 'حذف شیء ناخواسته با قلم مو و بازسازی پس‌زمینه به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/InpaintPage.vue'),
+  },
+  {
     path: '/audio',
     name: 'audio',
     label: 'صدا و گفتار',

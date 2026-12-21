@@ -27,8 +27,9 @@ export function createSession(
   model: Uint8Array,
   backend: Backend,
   externalData?: ExternalData,
+  extra?: ort.InferenceSession.SessionOptions['extra'],
 ): Promise<ort.InferenceSession> {
-  return ort.InferenceSession.create(model, { executionProviders: [backend], externalData })
+  return ort.InferenceSession.create(model, { executionProviders: [backend], externalData, extra })
 }
 
 export async function withBackendFallback<T>(

@@ -336,6 +336,26 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'lama-int4-int8',
+    name: 'حذف شیء از تصویر (LaMa)',
+    nameEn: 'LaMa Inpainting (INT4/INT8 ONNX)',
+    description: 'مدل بازسازی تصویر LaMa برای حذف شیء یا ناحیه انتخاب‌شده و پرکردن آن با پس‌زمینه اطراف؛ کاملاً محلی.',
+    version: 'othytenk/lama-int4-int8 (lama_int4_int8_r4.onnx)',
+    repo: 'othytenk/lama-int4-int8',
+    files: [{ path: 'lama_int4_int8_r4.onnx', size: 36931151 }],
+    approxSize: 36931151,
+    license: {
+      name: 'Apache-2.0',
+      url: 'https://huggingface.co/othytenk/lama-int4-int8',
+      commercial: true,
+    },
+    backends: ['webgpu', 'wasm'],
+    hardware: 'حدود ۱ گیگابایت رم آزاد؛ پردازش روی GPU یا CPU چند ثانیه طول می‌کشد',
+    tools: [{ name: 'inpaint', label: 'حذف شیء از تصویر' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {
