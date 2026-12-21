@@ -74,3 +74,10 @@ export type SpellcheckEntryState = {
   input: string
   report: string
 }
+
+export type ImageEntryState = {
+  fileName: string
+  width: number
+  height: number
+  backend?: string
+}

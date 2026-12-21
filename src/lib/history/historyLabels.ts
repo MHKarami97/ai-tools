@@ -6,6 +6,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   stt: 'تبدیل ویس به متن',
   normalizer: 'نرمال‌سازی متن فارسی',
   spellcheck: 'غلط‌یاب املایی فارسی',
+  bgremove: 'حذف پس‌زمینه تصویر',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -16,4 +17,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   transcribed: 'متن گفتار آماده است',
   normalized: 'متن نرمال‌سازی شد',
   checked: 'غلط‌یابی انجام شد',
+  'bg-removed': 'پس‌زمینه حذف شد',
 }

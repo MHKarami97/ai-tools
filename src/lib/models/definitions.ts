@@ -24,6 +24,27 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'rmbg-1.4',
+    name: 'حذف پس‌زمینه RMBG-1.4',
+    nameEn: 'BRIA RMBG-1.4 (quantized)',
+    description: 'مدل حذف پس‌زمینه تصویر با کیفیت بالا؛ نسخه کوانتایز‌شده ONNX.',
+    version: '1.4 / onnx quantized',
+    repo: 'briaai/RMBG-1.4',
+    files: [{ path: 'onnx/model_quantized.onnx', size: 44403226 }],
+    approxSize: 44403226,
+    license: {
+      name: 'BRIA RMBG-1.4 (non-commercial)',
+      url: 'https://huggingface.co/briaai/RMBG-1.4',
+      commercial: false,
+      note: 'مدل BRIA RMBG-1.4 برای استفاده غیرتجاری منتشر شده و استفاده تجاری نیازمند قرارداد با BRIA است. استفاده از این ابزار به‌معنای پذیرش این محدودیت توسط کاربر است.',
+    },
+    backends: ['webgpu', 'wasm'],
+    hardware: 'حداقل ۲ گیگابایت رم آزاد؛ WebGPU توصیه می‌شود',
+    tools: [{ name: 'bgremove', label: 'حذف پس‌زمینه تصویر' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

@@ -64,6 +64,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/SpellCheckerPage.vue'),
   },
   {
+    path: '/bgremove',
+    name: 'bgremove',
+    label: 'حذف پس‌زمینه تصویر',
+    description: 'حذف خودکار پس‌زمینه عکس و دریافت PNG شفاف',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/BgRemovePage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',

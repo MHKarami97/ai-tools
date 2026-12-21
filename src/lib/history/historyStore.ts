@@ -1,7 +1,13 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb'
 import { ref } from 'vue'
 
-export type HistoryKind = 'splitter' | 'tts' | 'stt' | 'normalizer' | 'spellcheck'
+export type HistoryKind =
+  | 'splitter'
+  | 'tts'
+  | 'stt'
+  | 'normalizer'
+  | 'spellcheck'
+  | 'bgremove'
 export type HistoryStage =
   | 'separated'
   | 'lyrics'
@@ -10,6 +16,7 @@ export type HistoryStage =
   | 'transcribed'
   | 'normalized'
   | 'checked'
+  | 'bg-removed'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 
