@@ -1,6 +1,7 @@
 import type { HistoryKind, HistoryStage } from './historyStore'
 
 export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
+  'doc-layout': 'تحلیل چیدمان سند',
   pose: 'تشخیص وضعیت بدن و شمارش حرکت',
   splitter: 'جداسازی صدا',
   tts: 'تبدیل متن به گفتار',
@@ -28,6 +29,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
+  'layout-analyzed': 'چیدمان سند تحلیل شد',
   'pose-estimated': 'وضعیت بدن تشخیص داده شد',
   separated: 'جداسازی انجام شد',
   lyrics: 'متن آهنگ آماده است',

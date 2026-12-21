@@ -226,6 +226,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/InpaintPage.vue'),
   },
   {
+    path: '/doc-layout',
+    name: 'doc-layout',
+    label: 'تحلیل چیدمان سند',
+    description: 'تشخیص ساختار صفحهٔ سند (عنوان، متن، تصویر، جدول، فرمول و…) با کادر، دسته و ترتیب خواندن به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/DocLayoutPage.vue'),
+  },
+  {
     path: '/pose',
     name: 'pose',
     label: 'تشخیص وضعیت بدن و شمارش حرکت',

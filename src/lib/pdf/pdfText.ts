@@ -75,3 +75,40 @@ export async function renderPdfPages(
     await loadingTask.destroy()
   }
 }
+
+export interface PdfRenderSession {
+  readonly numPages: number
+  /** Renders one page on demand so callers can page through a big document. */
+  renderPage(pageNumber: number, maxSide: number): Promise<HTMLCanvasElement>
+  destroy(): Promise<void>
+}
+
+/** Opens a PDF once and renders its pages one at a time on demand. */
+export async function openPdf(file: Blob): Promise<PdfRenderSession> {
+  const data = new Uint8Array(await file.arrayBuffer())
+  const loadingTask = pdfjs.getDocument({ data })
+  const doc = await loadingTask.promise
+  return {
+    numPages: doc.numPages,
+    async renderPage(pageNumber, maxSide) {
+      const page = await doc.getPage(pageNumber)
+      try {
+        const base = page.getViewport({ scale: 1 })
+        const scale = Math.min(maxSide / Math.max(base.width, base.height), 3)
+        const viewport = page.getViewport({ scale })
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.floor(viewport.width))
+        canvas.height = Math.max(1, Math.floor(viewport.height))
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('امکان رندر صفحه PDF وجود ندارد.')
+        await page.render({ canvas, canvasContext: context, viewport }).promise
+        return canvas
+      } finally {
+        page.cleanup()
+      }
+    },
+    async destroy() {
+      await loadingTask.destroy()
+    },
+  }
+}

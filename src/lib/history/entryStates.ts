@@ -193,3 +193,27 @@ export type PoseEntryState = {
     score: number
   }>
 }
+
+export type DocLayoutEntryState = {
+  fileName: string
+  input: 'image' | 'pdf'
+  pageCount: number
+  currentPage: number
+  threshold: number
+  showLabels: boolean
+  showConfidence: boolean
+  showOrder: boolean
+  hiddenLabels: Record<string, boolean>
+  backend: string
+  pages: ReadonlyArray<{
+    page: number
+    width: number
+    height: number
+    detections: ReadonlyArray<{
+      labelIndex: number
+      score: number
+      box: [number, number, number, number]
+      readOrder: number | null
+    }>
+  }>
+}

@@ -22,6 +22,7 @@ export type HistoryKind =
   | 'segment'
   | 'denoise'
   | 'translate'
+  | 'doc-layout'
   | 'face-blur'
   | 'head-anonymize'
   | 'inpaint'
@@ -52,6 +53,7 @@ export type HistoryStage =
   | 'head-anonymized'
   | 'inpainted'
   | 'pose-estimated'
+  | 'layout-analyzed'
 export type HistoryState = Record<string, unknown>
 export type BlobSlots = Readonly<Record<string, Blob | null>>
 
