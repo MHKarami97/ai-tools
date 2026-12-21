@@ -1,0 +1,13 @@
+Lilak, Persian Spell Checking Dictionary
+Copyright 2015 Mostafa Sedaghat Joo
+
+Source: https://github.com/b00f/lilak
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+The word list in lexicon.txt is derived from src/data/lexicon and src/data/dic_users
+of the Lilak repository.

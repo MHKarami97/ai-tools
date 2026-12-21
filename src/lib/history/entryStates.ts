@@ -69,3 +69,8 @@ export type NormalizerEntryState = {
   output: string
   options: Record<string, unknown>
 }
+
+export type SpellcheckEntryState = {
+  input: string
+  report: string
+}

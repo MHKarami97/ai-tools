@@ -55,6 +55,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/NormalizerPage.vue'),
   },
   {
+    path: '/spellcheck',
+    name: 'spellcheck',
+    label: 'غلط‌یاب املایی فارسی',
+    description: 'یافتن واژه‌های مشکوک و پیشنهاد اصلاح با دیکشنری لیلک',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/SpellCheckerPage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',
