@@ -148,3 +148,10 @@ export type DenoiseEntryState = {
   fileName: string
   duration: number
 }
+
+export type TranslationEntryState = {
+  input: string
+  output: string
+  sourceLang: string
+  targetLang: string
+}

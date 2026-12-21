@@ -42,6 +42,7 @@ export interface ModelDefinition {
   readonly files: readonly ModelFile[]
   readonly approxSize: number
   readonly license: ModelLicense
+  readonly hideLicense?: boolean
   readonly backends: readonly ModelBackend[]
   readonly hardware: string
   readonly tools: readonly ModelToolRef[]

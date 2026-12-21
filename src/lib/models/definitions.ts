@@ -270,6 +270,32 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     deletable: true,
     integrity: 'size',
   },
+  {
+    id: 'nllb-200-distilled-600m',
+    name: 'ترجمه متن NLLB-200',
+    nameEn: 'NLLB-200 Distilled 600M',
+    description: 'ترجمه متن بین زبان‌ها از جمله فارسی و انگلیسی به صورت کاملاً محلی با مدل NLLB-200.',
+    version: 'Xenova/nllb-200-distilled-600M (quantized ONNX)',
+    repo: 'Xenova/nllb-200-distilled-600M',
+    files: [
+      { path: 'onnx/encoder_model_quantized.onnx', size: 419120483 },
+      { path: 'onnx/decoder_model_merged_quantized.onnx', size: 475505771 },
+      { path: 'tokenizer.json', size: 17331224 },
+      { path: 'tokenizer_config.json', size: 544 },
+    ],
+    approxSize: 911958022,
+    license: {
+      name: 'CC-BY-NC-4.0',
+      url: 'https://huggingface.co/Xenova/nllb-200-distilled-600M',
+      commercial: false,
+    },
+    hideLicense: true,
+    backends: ['wasm'],
+    hardware: 'حدود ۲ گیگابایت رم آزاد؛ CPU چند هسته‌ای (ترجمه هر بخش چند ثانیه طول می‌کشد)',
+    tools: [{ name: 'translate', label: 'ترجمه متن' }],
+    deletable: true,
+    integrity: 'size',
+  },
 ]
 
 export function getModelDefinition(id: string): ModelDefinition {

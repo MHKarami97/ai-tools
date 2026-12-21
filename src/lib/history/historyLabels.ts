@@ -20,6 +20,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   diarize: 'جداسازی گویندگان',
   segment: 'جداسازی اشیا با کلیک (SAM)',
   denoise: 'حذف نویز صدا (DeepFilterNet3)',
+  translate: 'ترجمه متن (NLLB-200)',
 }
 
 export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
@@ -43,4 +44,5 @@ export const STAGE_LABELS: Readonly<Record<HistoryStage, string>> = {
   diarized: 'گویندگان جدا شدند',
   segmented: 'شیء جداسازی شد',
   denoised: 'نویز صدا حذف شد',
+  translated: 'ترجمه انجام شد',
 }

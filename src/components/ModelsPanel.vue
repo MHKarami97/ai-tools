@@ -61,7 +61,7 @@ async function remove(model: ModelSnapshot): Promise<void> {
           <dt class="font-bold text-slate-700 dark:text-slate-300">نسخه:</dt>
           <dd dir="ltr">{{ model.definition.version }}</dd>
         </div>
-        <div class="flex gap-2">
+        <div v-if="!model.definition.hideLicense" class="flex gap-2">
           <dt class="font-bold text-slate-700 dark:text-slate-300">مجوز:</dt>
           <dd>
             <a class="underline decoration-dotted underline-offset-4" :href="model.definition.license.url" target="_blank" rel="noopener noreferrer">
@@ -88,7 +88,7 @@ async function remove(model: ModelSnapshot): Promise<void> {
         </div>
       </dl>
 
-      <p v-if="!model.definition.license.commercial" class="callout callout-warn text-xs leading-6">
+      <p v-if="!model.definition.hideLicense && !model.definition.license.commercial" class="callout callout-warn text-xs leading-6">
         {{ model.definition.license.note ?? 'این مدل فقط برای استفاده غیرتجاری مجاز است.' }}
       </p>
 

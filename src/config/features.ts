@@ -190,6 +190,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/DenoisePage.vue'),
   },
   {
+    path: '/translate',
+    name: 'translate',
+    label: 'ترجمه متن (NLLB-200)',
+    description: 'ترجمه محلی متن بین زبان‌ها از جمله فارسی و انگلیسی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/TranslatePage.vue'),
+  },
+  {
     path: '/settings',
     name: 'settings',
     label: 'تنظیمات',
