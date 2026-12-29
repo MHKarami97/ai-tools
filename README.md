@@ -30,8 +30,15 @@
 - دانلود مدل (حدود ۱۷۲ مگابایت) فقط بار اول انجام می‌شود و در IndexedDB کش می‌ماند.
 - امکان لغو پردازش در حین اجرا.
 
+### تشخیص متن فارسی از PDF و تصویر (خطخوان)
+- استخراج متن چاپی فارسی از فایل PDF (تا ۲۰ صفحه اول) و تصویر، با مدل Khatkhan v1.0: یک تشخیص‌دهندهٔ خط (PP-OCRv6 small) و دو خوانندهٔ کاراکتر و عدد (PP-OCRv5 mobile تنظیم‌شده برای فارسی)، با اجرای WASM.
+- پوشش اعداد فارسی و عربی، نیم‌فاصله، «ک» و «ی» فارسی و فرم‌های رسمی؛ ارتفاع خطوط بلند و ستون‌بندی صفحه هم در نظر گرفته می‌شود.
+- خطوط و بخش‌هایی که مدل مطمئن نیست (خط نامطمئن، عدد مشکوک، شمارهٔ پانویس بلندشده) نشانه‌گذاری می‌شوند؛ متن خروجی دست‌نخورده می‌ماند.
+- پس‌از‌تشخیص، متن قابل ویرایش، کپی و دانلود TXT/JSON است و در تاریخچه ذخیره می‌شود.
+- کد خواننده و فهرست‌های واژگان از مخزن `RezaRoustaei/khatkhan` (مجوز Apache-2.0) گرفته شده و کاملاً محلی اجرا می‌شود.
+
 ## حریم خصوصی
-- فایل‌های صوتی و متن‌ها هیچ‌جا ارسال نمی‌شوند و همه‌چیز روی دستگاه کاربر پردازش می‌شود.
+- فایل‌های صوتی، تصویری، PDF و متن‌ها هیچ‌جا ارسال نمی‌شوند و همه‌چیز روی دستگاه کاربر پردازش می‌شود.
 - تنها ترافیک شبکه، دانلود اولیه فایل‌های مدل (از Hugging Face و فایل‌های موتور TinyASR در مخزن پروژه) است.
 
 ## فناوری‌ها
@@ -53,6 +60,7 @@ src/
     stt/        کلاینت، پروتکل و موتورهای تبدیل ویس به متن (Whisper و TinyASR) و ضبط میکروفون
     splitter/   کلاینت، تایپ‌ها و کش مدل جداکننده
     ort/        راه‌اندازی onnxruntime-web
+    ocr/        کلاینت تشخیص متن و کد خوانندهٔ خطخوان (Khatkhan)
     npz.ts      خواندن فایل‌های NPZ
   pages/        صفحه‌ها (خانه، TTS، تبدیل ویس به متن، جداکننده، تنظیمات، آفلاین)
   router/       مسیریابی
@@ -84,6 +92,7 @@ npm run build
 | TTS | flow، encoder، decoder، وزن‌ها، sentencepiece، g2p (ONNX/NPZ) | Hugging Face (مسیر در `src/lib/tts/modelRegistry.ts`) | IndexedDB |
 | Splitter | htdemucs (ONNX) | آدرس پیش‌فرض `demucs-web` | IndexedDB |
 | تبدیل ویس به متن | Whisper Large v3 Turbo Persian (ONNX: q4f16/q4/q8) | `mehrshadjavid/whisper-large-v3-turbo-persian-ONNX` در Hugging Face | Cache API سیستم (transformers.js) |
+| تشخیص متن فارسی (خطخوان) | Khatkhan v1.0: تشخیص‌دهندهٔ خط PP-OCRv6 small، خوانندهٔ PP-OCRv5 mobile (فارسی)، خوانندهٔ عدد و ناستعلیق، فهرست واژگان (مجموع حدود ۲۰ مگابایت) | `RezaRoustaei/khatkhan` در Hugging Face (مجوز Apache-2.0) | IndexedDB |
 | تبدیل ویس به متن | TinyASR فارسی (`fa.tzf.gz` حدود ۳۶ مگابایت، به‌صورت دو بخش `fa.tzf.gz.part1` و `fa.tzf.gz.part2` هر کدام زیر ۲۵ مگابایت) + Silero VAD + tinypar | `public/tinyasr` (برگرفته از `dkaraush/tinyasr`، مجوز GPL-3.0) | Cache API سیستم (`tinyasr-assets-v1`) |
 
 - برای نمایش نوار پیشرفت و زمان تقریبی دانلود، حجم فایل‌های TTS در `modelRegistry.ts` تخمینی است و باید با حجم واقعی فایل‌ها هماهنگ شود.
@@ -105,3 +114,4 @@ npm run build
 - پروژه اولیه Voice Splitter: [MHKarami97/Voice-Splitter](https://github.com/MHKarami97/Voice-Splitter)
 - `demucs-web` و `onnxruntime-web` برای اجرای مدل‌ها در سیستم
 - [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) برای تشخیص سبک گفتار فارسی (مجوز GPL-3.0؛ فایل مجوز در `public/tinyasr/LICENSE`)
+- [RezaRoustaei/khatkhan](https://github.com/RezaRoustaei/khatkhan) برای تشخیص متن چاپی فارسی (مجوز Apache-2.0؛ فایل مجوز در `src/lib/ocr/khatkhan/LICENSE`)

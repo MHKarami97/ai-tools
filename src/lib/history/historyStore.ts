@@ -17,6 +17,7 @@ export type HistoryKind =
   | 'rewrite'
   | 'grammar'
   | 'ocr'
+  | 'khatkhan-ocr'
   | 'upscale'
   | 'diarize'
   | 'segment'

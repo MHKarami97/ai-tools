@@ -122,6 +122,20 @@ export type OcrEntryState = {
   detector?: string
 }
 
+export type KhatkhanEntryState = {
+  fileName: string
+  width: number
+  height: number
+  text: string
+  lines: ReadonlyArray<{
+    box: [number, number, number, number]
+    text: string
+    confidence: number
+    unsure: [number, number][]
+    nastaliq: boolean
+  }>
+}
+
 export type UpscaleEntryState = {
   fileName: string
   width: number

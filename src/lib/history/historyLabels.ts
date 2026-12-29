@@ -20,6 +20,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   rewrite: 'بازنویسی و ساده‌سازی متن',
   grammar: 'ویرایش نگارشی و املایی متن',
   ocr: 'تشخیص متن از تصویر',
+  'khatkhan-ocr': 'تشخیص متن فارسی از PDF (خطخوان)',
   upscale: 'بزرگ‌نمایی تصویر',
   diarize: 'جداسازی گویندگان',
   segment: 'جداسازی اشیا با کلیک',

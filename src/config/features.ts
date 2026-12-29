@@ -154,6 +154,15 @@ export const features: readonly Feature[] = [
     load: () => import('@/pages/OcrPage.vue'),
   },
   {
+    path: '/khatkhan-ocr',
+    name: 'khatkhan-ocr',
+    label: 'تشخیص متن فارسی از PDF (خطخوان)',
+    description: 'استخراج متن چاپی فارسی از PDF و تصویر با مدل خطخوان به صورت محلی',
+    showInNav: false,
+    showInHome: true,
+    load: () => import('@/pages/KhatkhanOcrPage.vue'),
+  },
+  {
     path: '/upscale',
     name: 'upscale',
     label: 'بزرگ‌نمایی تصویر',
