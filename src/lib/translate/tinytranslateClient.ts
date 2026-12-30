@@ -209,7 +209,7 @@ export class TinyTranslateClient {
         threads > 1 ? pickWasm('tinytranslate-mt') : Promise.resolve(null),
       ]);
       if (!wasm) {
-        throw new Error('فایل‌های موتور TinyTranslate در دسترس نیستند.');
+        throw new Error('فایل‌های موتور ترجمه در دسترس نیستند.');
       }
       const worker = new Worker(new URL('../../workers/tinytranslate.worker.ts', import.meta.url), {
         type: 'module',

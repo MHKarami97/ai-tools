@@ -108,7 +108,7 @@ onMounted(() => void loadFromQuery())
 <template>
   <PageStub
     title="غلط‌یاب املایی فارسی"
-    description="بررسی املای واژه‌ها با دیکشنری لیلک و پیشنهاد اصلاح؛ بدون مدل زبانی و کاملاً روی دستگاه شما."
+    description="بررسی املای واژه‌ها با دیکشنری فارسی و پیشنهاد اصلاح؛ بدون مدل زبانی و کاملاً روی دستگاه شما."
     :icon="icon"
     tile="tile-sky"
   >
@@ -146,7 +146,7 @@ onMounted(() => void loadFromQuery())
             </div>
 
             <p v-if="report.issues.length === 0" class="callout callout-info text-sm">
-              واژه مشکوکی پیدا نشد. املا متن با دیکشنری لیلک سازگار است.
+              واژه مشکوکی پیدا نشد. املا متن با دیکشنری فارسی سازگار است.
             </p>
 
             <ul v-else class="divide-y divide-slate-200/80 dark:divide-white/5">

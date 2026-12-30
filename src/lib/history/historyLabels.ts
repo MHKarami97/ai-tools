@@ -26,7 +26,7 @@ export const KIND_LABELS: Readonly<Record<HistoryKind, string>> = {
   segment: 'جداسازی اشیا با کلیک',
   denoise: 'حذف نویز صدا',
   translate: 'ترجمه متن',
-  tinytranslate: 'ترجمه متن TinyTranslate',
+  tinytranslate: 'ترجمه متن',
   'face-blur': 'تشخیص چهره، دست و انسان + محو چهره',
   'head-anonymize': 'تشخیص سر و ناشناس‌سازی',
   inpaint: 'حذف شیء از تصویر',

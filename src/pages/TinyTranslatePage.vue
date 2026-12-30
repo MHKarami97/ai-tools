@@ -493,12 +493,12 @@ onBeforeUnmount(() => {
 
 <template>
   <PageStub
-    title="ترجمه متن TinyTranslate"
-    description="ترجمه محلی متن و گفتار بین ۸۲ زبان با مدل سبک TinyTranslate؛ پیش‌فرض انگلیسی به فارسی و حالت گفتار زنده فارسی."
+    title="ترجمه متن"
+    description="ترجمه محلی متن و گفتار بین ۸۲ زبان با پشتیبانی از گفتار زنده فارسی"
     :icon="icon"
     tile="tile-sky"
   >
-    <ToolTabs kind="tinytranslate" history-title="تاریخچه ترجمه TinyTranslate" source-label="متن">
+    <ToolTabs kind="tinytranslate" history-title="تاریخچه ترجمه متن" source-label="متن">
       <div class="space-y-5">
         <div
           class="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1.5 dark:border-white/10 dark:bg-white/5"
@@ -533,7 +533,7 @@ onBeforeUnmount(() => {
             :disabled="busy || liveActive || liveStarting"
             @click="switchMode('live')"
           >
-            گفتار زنده (ترکیبی با TinyASR)
+            گفتار زنده
           </button>
         </div>
 
@@ -684,7 +684,7 @@ onBeforeUnmount(() => {
             <div class="grid gap-3 sm:grid-cols-[1fr_1fr] sm:items-end">
               <div class="space-y-1.5">
                 <span class="label">زبان گفتار (ورودی)</span>
-                <div class="input flex items-center text-slate-600 dark:text-slate-300">فارسی — تشخیص با TinyASR</div>
+                <div class="input flex items-center text-slate-600 dark:text-slate-300">فارسی — تشخیص خودکار گفتار</div>
               </div>
               <label class="space-y-1.5">
                 <span class="label">زبان مقصد ترجمه</span>
@@ -701,8 +701,8 @@ onBeforeUnmount(() => {
               </label>
             </div>
             <p class="text-xs leading-6 text-slate-500 dark:text-slate-400">
-              در این حالت صحبت فارسی شما به‌صورت زنده با TinyASR به متن تبدیل و سپس با TinyTranslate به زبان مقصد
-              ترجمه می‌شود. مدل گفتار و جفت زبان انتخاب‌شده در اولین استفاده به‌صورت محلی آماده می‌شوند.
+              در این حالت صحبت فارسی شما به‌صورت زنده به متن تبدیل و سپس به زبان مقصد ترجمه می‌شود. مدل گفتار و جفت
+              زبان انتخاب‌شده در اولین استفاده به‌صورت محلی آماده می‌شوند.
             </p>
             <div class="flex flex-wrap items-center gap-2">
               <button

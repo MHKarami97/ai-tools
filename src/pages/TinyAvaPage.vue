@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
               <pre dir="ltr" class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-100 p-3 text-start dark:bg-white/5">{{ phones }}</pre>
             </details>
             <p class="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
-              مدل Tiny Ava ساختار معماری دیگری نسبت به ابزار تبدیل متن به گفتار دارد و ابزار قبلی «تبدیل متن به گفتار» بدون تغییر باقی می‌ماند.
+              این ابزار ساختار معماری دیگری نسبت به ابزار قبلی «تبدیل متن به گفتار» دارد و ابزار قبلی بدون تغییر باقی می‌ماند.
             </p>
           </section>
         </div>

@@ -51,7 +51,7 @@ export const categories: readonly ToolCategory[] = [
     id: 'document',
     path: '/documents',
     name: 'documents',
-    label: 'سند و PDF',
+    label: 'سند و فایل',
     shortLabel: 'سند',
     description: 'استخراج متن از PDF و تصویر، تحلیل چیدمان سند و تشخیص جدول به‌صورت محلی',
     tile: 'tile-amber',
