@@ -7,16 +7,13 @@ import type { TinyAvaVoice } from '@/workers/tinyAva.worker'
 
 const props = defineProps<{ text: string; lang: 'fa' | 'en' }>()
 
-const VOICES: Record<'fa' | 'en', Array<{ id: TinyAvaVoice; label: string }>> = {
-  fa: [
-    { id: 'parisa', label: 'پریسا' },
-    { id: 'mana', label: 'مانا (استودیویی)' },
-  ],
-  en: [{ id: 'en_f2', label: 'مایا' }],
-}
+const VOICES: Array<{ id: TinyAvaVoice; label: string }> = [
+  { id: 'parisa', label: 'پریسا (فارسی)' },
+  { id: 'mana', label: 'مانا (فارسی، استودیویی)' },
+  { id: 'en_f2', label: 'مایا (انگلیسی)' },
+]
 
 const client = new TinyAvaClient()
-const voices = computed(() => VOICES[props.lang])
 const voice = ref<TinyAvaVoice>(props.lang === 'en' ? 'en_f2' : 'parisa')
 const speed = ref(1)
 const busy = ref(false)
@@ -85,7 +82,7 @@ onBeforeUnmount(() => {
       <label class="space-y-1.5">
         <span class="label">صدا</span>
         <select v-model="voice" class="input">
-          <option v-for="item in voices" :key="item.id" :value="item.id">{{ item.label }}</option>
+          <option v-for="item in VOICES" :key="item.id" :value="item.id">{{ item.label }}</option>
         </select>
       </label>
       <label class="space-y-1.5">
