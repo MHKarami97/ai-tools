@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import ModelGate from '@/components/ModelGate.vue'
 import PageStub from '@/components/PageStub.vue'
 import TextFileInput from '@/components/TextFileInput.vue'
+import TinyAvaSpeech from '@/components/TinyAvaSpeech.vue'
 import ToolTabs from '@/components/ToolTabs.vue'
 import { formatBytes } from '@/lib/format'
 import type { TinyTranslateEntryState } from '@/lib/history/entryStates'
@@ -32,6 +34,8 @@ const icon = [
 ]
 
 type Mode = 'text' | 'live'
+type SpeechLang = 'fa' | 'en'
+type SpeechTarget = { text: string; lang: SpeechLang; source: Mode }
 
 const mode = ref<Mode>('text')
 const sourceLang = ref('en')
@@ -48,6 +52,7 @@ const downloadInfo = ref<{ label: string; loaded: number; total: number } | null
 const errorMessage = ref('')
 const copied = ref(false)
 const savedId = ref<number | null>(null)
+const speech = ref<SpeechTarget | null>(null)
 
 const liveTargetLang = ref('en')
 const liveActive = ref(false)
@@ -73,6 +78,26 @@ const liveTargetLabel = computed(() => languageLabel(liveTargetLang.value))
 const liveTranscriptText = computed(() =>
   wordsToText([...liveWords.value, ...liveOpenWords.value, ...liveTailWords.value]),
 )
+
+const textSpeechLang = computed<SpeechLang | null>(() =>
+  targetLang.value === 'fa' || targetLang.value === 'en' ? (targetLang.value as SpeechLang) : null,
+)
+const liveSpeechLang = computed<SpeechLang | null>(() =>
+  liveTargetLang.value === 'fa' || liveTargetLang.value === 'en' ? (liveTargetLang.value as SpeechLang) : null,
+)
+const speechForText = computed(() => speech.value?.source === 'text')
+const speechForLive = computed(() => speech.value?.source === 'live')
+const speechText = computed(() => speech.value?.text ?? '')
+const speechLang = computed<SpeechLang>(() => speech.value?.lang ?? 'fa')
+
+function openSpeech(text: string, lang: SpeechLang, source: Mode): void {
+  if (!text.trim()) return
+  speech.value = { text, lang, source }
+}
+
+function closeSpeech(): void {
+  speech.value = null
+}
 
 function currentInput(): string {
   return text.value.length > MAX_INPUT_CHARS ? text.value.slice(0, MAX_INPUT_CHARS) : text.value
@@ -481,6 +506,9 @@ async function loadFromQuery(): Promise<void> {
 }
 
 watch(() => route.query.resume, () => void loadFromQuery())
+watch([output, liveOutput, targetLang, liveTargetLang, mode], () => {
+  if (speech.value) speech.value = null
+})
 onMounted(() => void loadFromQuery())
 onBeforeUnmount(() => {
   liveToken += 1
@@ -494,7 +522,7 @@ onBeforeUnmount(() => {
 <template>
   <PageStub
     title="ترجمه متن"
-    description="ترجمه محلی متن و گفتار بین ۸۲ زبان با پشتیبانی از گفتار زنده فارسی"
+    description="ترجمه محلی متن و گفتار بین ۸۲ زبان؛ گفتار زنده فارسی و خواندن ترجمه به فارسی یا انگلیسی"
     :icon="icon"
     tile="tile-sky"
   >
@@ -666,16 +694,33 @@ onBeforeUnmount(() => {
           <section v-if="output" class="card space-y-4 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-base font-bold">ترجمه ({{ languageLabel(targetLang) }})</h2>
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
                 <button type="button" class="btn btn-secondary btn-sm" @click="copyOutput(output, 'text')">
                   {{ copied ? 'کپی شد' : 'کپی' }}
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm" @click="download(output)">دانلود TXT</button>
+                <button
+                  v-if="textSpeechLang && !speechForText"
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  @click="openSpeech(output, textSpeechLang, 'text')"
+                >
+                  تبدیل به گفتار
+                </button>
               </div>
             </div>
             <p dir="auto" class="whitespace-pre-wrap text-sm leading-8 text-slate-700 dark:text-slate-200">
               {{ output }}
             </p>
+            <div v-if="speechForText" class="space-y-3 border-t border-slate-200/80 pt-4 dark:border-white/10">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold">تبدیل متن به گفتار</h3>
+                <button type="button" class="btn btn-ghost btn-sm" @click="closeSpeech">بستن</button>
+              </div>
+              <ModelGate model-id="tiny-ava">
+                <TinyAvaSpeech :text="speechText" :lang="speechLang" />
+              </ModelGate>
+            </div>
           </section>
         </template>
 
@@ -775,7 +820,7 @@ onBeforeUnmount(() => {
             <section class="card space-y-3 p-5 sm:p-6">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-base font-bold">ترجمه ({{ liveTargetLabel }})</h2>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
                   <button
                     type="button"
                     class="btn btn-secondary btn-sm"
@@ -792,6 +837,14 @@ onBeforeUnmount(() => {
                   >
                     دانلود TXT
                   </button>
+                  <button
+                    v-if="liveSpeechLang && !liveActive && liveOutput && !speechForLive"
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    @click="openSpeech(liveOutput, liveSpeechLang, 'live')"
+                  >
+                    تبدیل به گفتار
+                  </button>
                 </div>
               </div>
               <p
@@ -801,6 +854,16 @@ onBeforeUnmount(() => {
                 {{ liveOutput || 'ترجمهٔ گفتار اینجا نمایش داده می‌شود.' }}
               </p>
             </section>
+          </div>
+
+          <div v-if="speechForLive" class="card space-y-3 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-bold">تبدیل متن به گفتار</h2>
+              <button type="button" class="btn btn-ghost btn-sm" @click="closeSpeech">بستن</button>
+            </div>
+            <ModelGate model-id="tiny-ava">
+              <TinyAvaSpeech :text="speechText" :lang="speechLang" />
+            </ModelGate>
           </div>
         </template>
       </div>
