@@ -43,7 +43,7 @@ type Mode = 'text' | 'live'
 type SpeechLang = 'fa' | 'en'
 type SpeechTarget = { text: string; lang: SpeechLang; source: Mode }
 
-const mode = ref<Mode>('text')
+const mode = ref<Mode>('live')
 const sourceLang = ref('en')
 const targetLang = ref('fa')
 const formality = ref(0)
