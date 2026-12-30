@@ -17,6 +17,7 @@ import type { TinyAsrEvent, TinyAsrWord } from '@/lib/stt/tinyasrProtocol'
 import type { TinyAsrProgress } from '@/lib/stt/tinyasrClient'
 import { wordsToText } from '@/lib/stt/tinyasrProtocol'
 import { TinyAvaClient } from '@/lib/tts/tinyAvaClient'
+import { TINY_AVA_VOICE_OPTIONS } from '@/lib/tts/tinyAvaVoices'
 import { TinyTranslateClient, type TinyTranslateProgress } from '@/lib/translate/tinytranslateClient'
 import {
   buildTinyTranslateCtrl,
@@ -24,6 +25,7 @@ import {
   TINYTRANSLATE_LANGUAGES,
   TINYTRANSLATE_VARIANTS,
 } from '@/lib/translate/tinytranslateProtocol'
+import type { TinyAvaVoice } from '@/workers/tinyAva.worker'
 
 const route = useRoute()
 const translateClient = new TinyTranslateClient()
@@ -31,7 +33,7 @@ const tinyLiveClient = new TinyAsrClient()
 const tinySpeechClient = new TinyAvaClient()
 
 const MAX_INPUT_CHARS = 4000
-const LIVE_SPEAK_IDLE_MS = 1000
+const LIVE_SPEAK_IDLE_MS = 500
 
 const icon = [
   'm10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.25A2.25 2.25 0 0 1 5.25 3h4.5A2.25 2.25 0 0 1 12 5.25v4.5A2.25 2.25 0 0 1 9.75 12h-4.5A2.25 2.25 0 0 1 3 9.75v-4.5Z',
@@ -68,6 +70,7 @@ const liveCopied = ref(false)
 const liveSpeakEnabled = ref(false)
 const liveSpeaking = ref(false)
 const liveSpeakStatus = ref('')
+const liveSpeakVoice = ref<TinyAvaVoice>('en_f2')
 
 const liveWords = ref<TinyAsrWord[]>([])
 const liveOpenWords = ref<TinyAsrWord[]>([])
@@ -388,7 +391,7 @@ async function speakLivePending(): Promise<void> {
   try {
     const result = await tinySpeechClient.synthesize({
       text: pending,
-      voice: lang === 'en' ? 'en_f2' : 'parisa',
+      voice: liveSpeakVoice.value,
       speed: 1,
       pitchShift: 0,
       pitchRange: 1.05,
@@ -672,6 +675,9 @@ watch(liveSpeakEnabled, (enabled) => {
     stopLiveAudio()
   }
 })
+watch(liveSpeechLang, (lang) => {
+  if (lang) liveSpeakVoice.value = lang === 'en' ? 'en_f2' : 'parisa'
+})
 onMounted(() => void loadFromQuery())
 onBeforeUnmount(() => {
   liveToken += 1
@@ -820,7 +826,7 @@ onBeforeUnmount(() => {
                 :disabled="busy"
               />
             </label>
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3 pt-2">
               <button type="button" class="btn btn-primary" :disabled="busy" @click="translate">
                 {{ busy ? 'در حال ترجمه...' : 'ترجمه کن' }}
               </button>
@@ -1023,21 +1029,39 @@ onBeforeUnmount(() => {
           </div>
 
           <ModelGate model-id="tiny-ava">
-            <div class="card space-y-2 p-5 sm:p-6">
+            <div class="card space-y-3 p-5 sm:p-6">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-base font-bold">پخش هم‌زمان ترجمه به گفتار</h2>
                 <span v-if="liveSpeakStatus" class="text-xs text-slate-500 dark:text-slate-400">
                   {{ liveSpeakStatus }}
                 </span>
               </div>
-              <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
-                <input
-                  v-model="liveSpeakEnabled"
-                  type="checkbox"
-                  class="h-4 w-4 accent-emerald-600"
-                  :disabled="!liveSpeechLang || liveSpeaking"
-                />
-                خواندن خودکار ترجمه پس از یک ثانیه سکوت
+              <label class="block space-y-1.5">
+                <span class="label">صدای پخش ترجمه</span>
+                <select v-model="liveSpeakVoice" class="input" :disabled="!liveSpeechLang || liveSpeaking">
+                  <option v-for="item in TINY_AVA_VOICE_OPTIONS" :key="item.id" :value="item.id">
+                    {{ item.label }}
+                  </option>
+                </select>
+              </label>
+              <label
+                class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+              >
+                <span>خواندن خودکار ترجمه پس از نیم ثانیه سکوت</span>
+                <span class="relative inline-flex shrink-0">
+                  <input
+                    v-model="liveSpeakEnabled"
+                    type="checkbox"
+                    class="peer sr-only"
+                    :disabled="!liveSpeechLang || liveSpeaking"
+                  />
+                  <span
+                    class="h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-emerald-600 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500 peer-focus-visible:ring-offset-2 peer-disabled:opacity-50 dark:bg-slate-600 dark:ring-offset-slate-900"
+                  />
+                  <span
+                    class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"
+                  />
+                </span>
               </label>
               <p v-if="liveSpeechLang" class="text-xs leading-6 text-slate-500 dark:text-slate-400">
                 بخش تازهٔ ترجمه به‌صورت محلی خوانده می‌شود و هنگام پخش، تشخیص گفتار موقتاً غیرفعال می‌ماند تا هم‌زمانی

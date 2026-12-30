@@ -3,15 +3,12 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { encodeMp3 } from '@/lib/audio/mp3Client'
 import { encodeWav } from '@/lib/audio/wav'
 import { TinyAvaClient } from '@/lib/tts/tinyAvaClient'
+import { TINY_AVA_VOICE_OPTIONS } from '@/lib/tts/tinyAvaVoices'
 import type { TinyAvaVoice } from '@/workers/tinyAva.worker'
 
 const props = defineProps<{ text: string; lang: 'fa' | 'en' }>()
 
-const VOICES: Array<{ id: TinyAvaVoice; label: string }> = [
-  { id: 'parisa', label: 'پریسا (فارسی)' },
-  { id: 'mana', label: 'مانا (فارسی، استودیویی)' },
-  { id: 'en_f2', label: 'مایا (انگلیسی)' },
-]
+const VOICES = TINY_AVA_VOICE_OPTIONS
 
 const client = new TinyAvaClient()
 const voice = ref<TinyAvaVoice>(props.lang === 'en' ? 'en_f2' : 'parisa')
