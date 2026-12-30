@@ -6,6 +6,7 @@ import PageStub from '@/components/PageStub.vue'
 import TextFileInput from '@/components/TextFileInput.vue'
 import TinyAvaSpeech from '@/components/TinyAvaSpeech.vue'
 import ToolTabs from '@/components/ToolTabs.vue'
+import { encodeWav } from '@/lib/audio/wav'
 import { formatBytes } from '@/lib/format'
 import type { TinyTranslateEntryState } from '@/lib/history/entryStates'
 import { historyStore } from '@/lib/history/historyStore'
@@ -15,6 +16,7 @@ import { TinyAsrClient, TINYASR_CANCELLED_MESSAGE } from '@/lib/stt/tinyasrClien
 import type { TinyAsrEvent, TinyAsrWord } from '@/lib/stt/tinyasrProtocol'
 import type { TinyAsrProgress } from '@/lib/stt/tinyasrClient'
 import { wordsToText } from '@/lib/stt/tinyasrProtocol'
+import { TinyAvaClient } from '@/lib/tts/tinyAvaClient'
 import { TinyTranslateClient, type TinyTranslateProgress } from '@/lib/translate/tinytranslateClient'
 import {
   buildTinyTranslateCtrl,
@@ -26,8 +28,10 @@ import {
 const route = useRoute()
 const translateClient = new TinyTranslateClient()
 const tinyLiveClient = new TinyAsrClient()
+const tinySpeechClient = new TinyAvaClient()
 
 const MAX_INPUT_CHARS = 4000
+const LIVE_SPEAK_IDLE_MS = 1000
 
 const icon = [
   'm10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.25A2.25 2.25 0 0 1 5.25 3h4.5A2.25 2.25 0 0 1 12 5.25v4.5A2.25 2.25 0 0 1 9.75 12h-4.5A2.25 2.25 0 0 1 3 9.75v-4.5Z',
@@ -61,6 +65,9 @@ const liveTranscript = ref('')
 const liveOutput = ref('')
 const liveStatus = ref('')
 const liveCopied = ref(false)
+const liveSpeakEnabled = ref(false)
+const liveSpeaking = ref(false)
+const liveSpeakStatus = ref('')
 
 const liveWords = ref<TinyAsrWord[]>([])
 const liveOpenWords = ref<TinyAsrWord[]>([])
@@ -74,6 +81,10 @@ let liveTranslationPromise: Promise<void> | null = null
 let liveStableSource = ''
 let liveStableTranslation = ''
 let liveLastPending = ''
+let spokenLength = 0
+let liveSpeakTimer: number | null = null
+let liveAudio: HTMLAudioElement | null = null
+let liveAudioFinish: (() => void) | null = null
 
 const targetVariants = computed(() => TINYTRANSLATE_VARIANTS[targetLang.value] ?? [])
 const liveTargetLabel = computed(() => languageLabel(liveTargetLang.value))
@@ -286,6 +297,7 @@ tinyLiveClient.onEvents = (events, reset) => {
   applyLiveEvents(events, reset)
   if (reset) resetLiveTranslationState()
   scheduleLiveTranslation()
+  scheduleLiveSpeech()
 }
 
 tinyLiveClient.onError = (message: string) => {
@@ -294,6 +306,8 @@ tinyLiveClient.onError = (message: string) => {
   liveActive.value = false
   liveStarting.value = false
   clearLiveDebounce()
+  clearLiveSpeakTimer()
+  stopLiveAudio()
   void stopMicrophone()
   tinyLiveClient.terminate()
   errorMessage.value = message
@@ -320,6 +334,9 @@ function resetLiveTranslationState(): void {
   liveStableSource = ''
   liveStableTranslation = ''
   liveLastPending = ''
+  spokenLength = 0
+  clearLiveSpeakTimer()
+  stopLiveAudio()
   liveOutput.value = ''
 }
 
@@ -328,6 +345,82 @@ function liveTextChunks(): { committed: string; pending: string } {
     committed: wordsToText(liveWords.value).trim(),
     pending: wordsToText([...liveOpenWords.value, ...liveTailWords.value]).trim(),
   }
+}
+
+function clearLiveSpeakTimer(): void {
+  if (liveSpeakTimer !== null) {
+    window.clearTimeout(liveSpeakTimer)
+    liveSpeakTimer = null
+  }
+}
+
+function stopLiveAudio(): void {
+  const finish = liveAudioFinish
+  liveAudioFinish = null
+  const audio = liveAudio
+  liveAudio = null
+  if (audio) {
+    audio.onended = null
+    audio.onerror = null
+    audio.pause()
+  }
+  if (finish) finish()
+}
+
+function scheduleLiveSpeech(): void {
+  clearLiveSpeakTimer()
+  if (!liveSpeakEnabled.value || !liveActive.value || !liveSpeechLang.value) return
+  liveSpeakTimer = window.setTimeout(() => {
+    liveSpeakTimer = null
+    void speakLivePending()
+  }, LIVE_SPEAK_IDLE_MS)
+}
+
+async function speakLivePending(): Promise<void> {
+  if (!liveSpeakEnabled.value || !liveActive.value || liveSpeaking.value) return
+  const lang = liveSpeechLang.value
+  if (!lang) return
+  const pending = liveStableTranslation.slice(spokenLength).trim()
+  if (!pending) return
+  let spoken = false
+  liveSpeaking.value = true
+  liveSpeakStatus.value = 'در حال ساخت گفتار ترجمه...'
+  try {
+    const result = await tinySpeechClient.synthesize({
+      text: pending,
+      voice: lang === 'en' ? 'en_f2' : 'parisa',
+      speed: 1,
+      pitchShift: 0,
+      pitchRange: 1.05,
+    })
+    spokenLength = liveStableTranslation.length
+    const url = URL.createObjectURL(encodeWav([result.samples], result.sampleRate))
+    liveSpeakStatus.value = 'در حال پخش ترجمه...'
+    await new Promise<void>((resolve) => {
+      const audio = new Audio(url)
+      liveAudio = audio
+      let done = false
+      const finish = (): void => {
+        if (done) return
+        done = true
+        if (liveAudio === audio) liveAudio = null
+        if (liveAudioFinish === finish) liveAudioFinish = null
+        URL.revokeObjectURL(url)
+        resolve()
+      }
+      liveAudioFinish = finish
+      audio.onended = finish
+      audio.onerror = finish
+      void audio.play().catch(finish)
+    })
+    spoken = true
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : String(error)
+  } finally {
+    liveSpeaking.value = false
+    liveSpeakStatus.value = ''
+  }
+  if (spoken && liveActive.value) scheduleLiveSpeech()
 }
 
 async function runLiveTranslation(): Promise<void> {
@@ -389,6 +482,7 @@ async function runLiveTranslation(): Promise<void> {
 
       liveLastPending = pending
       liveOutput.value = `${liveStableTranslation} ${pendingTranslation}`.trim()
+      scheduleLiveSpeech()
       if (liveActive.value) liveStatus.value = 'در حال شنیدن...'
     } catch (error) {
       if (liveActive.value) {
@@ -432,7 +526,7 @@ async function startLive(): Promise<void> {
     liveCapture = capture
     await capture.start({
       onChunk: (chunk) => {
-        if (token !== liveToken) return
+        if (token !== liveToken || liveSpeaking.value) return
         tinyLiveClient.pushAudio(chunk)
       },
       onNotice: (message) => {
@@ -464,6 +558,8 @@ async function stopLive(): Promise<void> {
   const token = liveToken
   liveActive.value = false
   clearLiveDebounce()
+  clearLiveSpeakTimer()
+  stopLiveAudio()
   liveStatus.value = 'در حال پردازش گفتار پایانی...'
   await stopMicrophone()
 
@@ -517,6 +613,8 @@ function cancelLive(): void {
   liveActive.value = false
   liveStarting.value = false
   clearLiveDebounce()
+  clearLiveSpeakTimer()
+  stopLiveAudio()
   void stopMicrophone()
   tinyLiveClient.cancel()
   resetLiveTranscript()
@@ -567,12 +665,22 @@ watch(() => route.query.resume, () => void loadFromQuery())
 watch([output, liveOutput, targetLang, liveTargetLang, mode], () => {
   if (speech.value) speech.value = null
 })
+watch(liveSpeakEnabled, (enabled) => {
+  if (enabled) scheduleLiveSpeech()
+  else {
+    clearLiveSpeakTimer()
+    stopLiveAudio()
+  }
+})
 onMounted(() => void loadFromQuery())
 onBeforeUnmount(() => {
   liveToken += 1
   clearLiveDebounce()
+  clearLiveSpeakTimer()
+  stopLiveAudio()
   void stopMicrophone()
   tinyLiveClient.terminate()
+  tinySpeechClient.terminate()
   translateClient.terminate()
 })
 </script>
@@ -913,6 +1021,33 @@ onBeforeUnmount(() => {
               </p>
             </section>
           </div>
+
+          <ModelGate model-id="tiny-ava">
+            <div class="card space-y-2 p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold">پخش هم‌زمان ترجمه به گفتار</h2>
+                <span v-if="liveSpeakStatus" class="text-xs text-slate-500 dark:text-slate-400">
+                  {{ liveSpeakStatus }}
+                </span>
+              </div>
+              <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+                <input
+                  v-model="liveSpeakEnabled"
+                  type="checkbox"
+                  class="h-4 w-4 accent-emerald-600"
+                  :disabled="!liveSpeechLang || liveSpeaking"
+                />
+                خواندن خودکار ترجمه پس از یک ثانیه سکوت
+              </label>
+              <p v-if="liveSpeechLang" class="text-xs leading-6 text-slate-500 dark:text-slate-400">
+                بخش تازهٔ ترجمه به‌صورت محلی خوانده می‌شود و هنگام پخش، تشخیص گفتار موقتاً غیرفعال می‌ماند تا هم‌زمانی
+                پیش نیاید.
+              </p>
+              <p v-else class="text-xs leading-6 text-slate-500 dark:text-slate-400">
+                این گزینه فقط برای زبان مقصد فارسی یا انگلیسی قابل استفاده است.
+              </p>
+            </div>
+          </ModelGate>
 
           <div v-if="speechForLive" class="card space-y-3 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
