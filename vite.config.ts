@@ -127,6 +127,15 @@ export default defineConfig({
               cacheableResponse: { statuses: [200] },
             },
           },
+          {
+            urlPattern: /\/tinytranslate\/.+\.wasm$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "tinytranslate-runtime",
+              expiration: { maxEntries: 8 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
         ],
       },
     }),

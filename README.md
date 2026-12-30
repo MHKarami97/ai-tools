@@ -30,7 +30,13 @@
 - دانلود مدل (حدود ۱۷۲ مگابایت) فقط بار اول انجام می‌شود و در IndexedDB کش می‌ماند.
 - امکان لغو پردازش در حین اجرا.
 
-### تشخیص متن فارسی از PDF و تصویر (خطخوان)
+### ترجمه متن TinyTranslate
+- ترجمه محلی و سبک متن بین ۸۲ زبان با مدل TinyTranslate (Apache-2.0)؛ پیش‌فرض انگلیسی به فارسی با امکان تغییر زبان مبدأ و مقصد.
+- پشتیبانی از لحن، جنسیت گوینده و مخاطب و گونهٔ زبان مقصد؛ نمایش زندهٔ ترجمه در حین تولید و ذخیره در تاریخچه.
+- حالت گفتار زنده (ترکیبی با TinyASR): صحبت فارسی به‌صورت زنده به متن تبدیل و به زبان مقصد انتخاب‌شده ترجمه می‌شود.
+- فایل‌های مدل هر جفت زبان به‌صورت جداگانه (حدود ۴۵ مگابایت برای جفت اول و کمتر برای زبان‌های بعدی) روی دستگاه کش می‌شوند.
+
+### تشخیص متن فارسی از PDF و تصویر
 - استخراج متن چاپی فارسی از فایل PDF (تا ۲۰ صفحه اول) و تصویر، با مدل Khatkhan v1.0: یک تشخیص‌دهندهٔ خط (PP-OCRv6 small) و دو خوانندهٔ کاراکتر و عدد (PP-OCRv5 mobile تنظیم‌شده برای فارسی)، با اجرای WASM.
 - پوشش اعداد فارسی و عربی، نیم‌فاصله، «ک» و «ی» فارسی و فرم‌های رسمی؛ ارتفاع خطوط بلند و ستون‌بندی صفحه هم در نظر گرفته می‌شود.
 - خطوط و بخش‌هایی که مدل مطمئن نیست (خط نامطمئن، عدد مشکوک، شمارهٔ پانویس بلندشده) نشانه‌گذاری می‌شوند؛ متن خروجی دست‌نخورده می‌ماند.
@@ -39,7 +45,7 @@
 
 ## حریم خصوصی
 - فایل‌های صوتی، تصویری، PDF و متن‌ها هیچ‌جا ارسال نمی‌شوند و همه‌چیز روی دستگاه کاربر پردازش می‌شود.
-- تنها ترافیک شبکه، دانلود اولیه فایل‌های مدل (از Hugging Face و فایل‌های موتور TinyASR در مخزن پروژه) است.
+- تنها ترافیک شبکه، دانلود اولیه فایل‌های مدل (از Hugging Face، فایل‌های TinyTranslate و فایل‌های موتور TinyASR) است.
 
 ## فناوری‌ها
 - Vue 3 + TypeScript + Vite
@@ -60,7 +66,8 @@ src/
     stt/        کلاینت، پروتکل و موتورهای تبدیل ویس به متن (Whisper و TinyASR) و ضبط میکروفون
     splitter/   کلاینت، تایپ‌ها و کش مدل جداکننده
     ort/        راه‌اندازی onnxruntime-web
-    ocr/        کلاینت تشخیص متن و کد خوانندهٔ خطخوان (Khatkhan)
+    ocr/        کلاینت تشخیص متن و کد خوانندهٔ Khatkhan
+    translate/  کلاینت، پروتکل و کش مدل ترجمه TinyTranslate
     npz.ts      خواندن فایل‌های NPZ
   pages/        صفحه‌ها (خانه، TTS، تبدیل ویس به متن، جداکننده، تنظیمات، آفلاین)
   router/       مسیریابی
@@ -92,7 +99,8 @@ npm run build
 | TTS | flow، encoder، decoder، وزن‌ها، sentencepiece، g2p (ONNX/NPZ) | Hugging Face (مسیر در `src/lib/tts/modelRegistry.ts`) | IndexedDB |
 | Splitter | htdemucs (ONNX) | آدرس پیش‌فرض `demucs-web` | IndexedDB |
 | تبدیل ویس به متن | Whisper Large v3 Turbo Persian (ONNX: q4f16/q4/q8) | `mehrshadjavid/whisper-large-v3-turbo-persian-ONNX` در Hugging Face | Cache API سیستم (transformers.js) |
-| تشخیص متن فارسی (خطخوان) | Khatkhan v1.0: تشخیص‌دهندهٔ خط PP-OCRv6 small، خوانندهٔ PP-OCRv5 mobile (فارسی)، خوانندهٔ عدد و ناستعلیق، فهرست واژگان (مجموع حدود ۲۰ مگابایت) | `RezaRoustaei/khatkhan` در Hugging Face (مجوز Apache-2.0) | IndexedDB |
+| تشخیص متن فارسی از PDF و تصویر | Khatkhan v1.0: تشخیص‌دهندهٔ خط PP-OCRv6 small، خوانندهٔ PP-OCRv5 mobile (فارسی)، خوانندهٔ عدد و ناستعلیق، فهرست واژگان (مجموع حدود ۲۰ مگابایت) | `RezaRoustaei/khatkhan` در Hugging Face (مجوز Apache-2.0) | IndexedDB |
+| ترجمه متن TinyTranslate | TinyTranslate: هستهٔ ۲۵ مگابایتی + بستهٔ واژگان، ورودی و خروجی هر زبان (حدود ۲۰ مگابایت برای هر جفت زبان) + موتور WASM چندنخی | `public/tinytranslate` و بسته‌های `dkaraush/tinytranslate` (مجوز Apache-2.0) | Cache API سیستم (`tinytranslate-assets-v1`) |
 | تبدیل ویس به متن | TinyASR فارسی (`fa.tzf.gz` حدود ۳۶ مگابایت، به‌صورت دو بخش `fa.tzf.gz.part1` و `fa.tzf.gz.part2` هر کدام زیر ۲۵ مگابایت) + Silero VAD + tinypar | `public/tinyasr` (برگرفته از `dkaraush/tinyasr`، مجوز GPL-3.0) | Cache API سیستم (`tinyasr-assets-v1`) |
 
 - برای نمایش نوار پیشرفت و زمان تقریبی دانلود، حجم فایل‌های TTS در `modelRegistry.ts` تخمینی است و باید با حجم واقعی فایل‌ها هماهنگ شود.
@@ -115,3 +123,4 @@ npm run build
 - `demucs-web` و `onnxruntime-web` برای اجرای مدل‌ها در سیستم
 - [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) برای تشخیص سبک گفتار فارسی (مجوز GPL-3.0؛ فایل مجوز در `public/tinyasr/LICENSE`)
 - [RezaRoustaei/khatkhan](https://github.com/RezaRoustaei/khatkhan) برای تشخیص متن چاپی فارسی (مجوز Apache-2.0؛ فایل مجوز در `src/lib/ocr/khatkhan/LICENSE`)
+- [dkaraush/tinytranslate](https://github.com/dkaraush/tinytranslate) برای ترجمهٔ سبک چندزبانه (مجوز Apache-2.0؛ فایل مجوز در `public/tinytranslate/LICENSE`)

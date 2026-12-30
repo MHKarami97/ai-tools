@@ -105,6 +105,10 @@ export const toolMeta: Record<string, ToolMeta> = {
     tile: 'tile-emerald',
     paths: ['m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.25A2.25 2.25 0 0 1 5.25 3h4.5A2.25 2.25 0 0 1 12 5.25v4.5A2.25 2.25 0 0 1 9.75 12h-4.5A2.25 2.25 0 0 1 3 9.75v-4.5Z'],
   },
+  tinytranslate: {
+    tile: 'tile-sky',
+    paths: ['m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.25A2.25 2.25 0 0 1 5.25 3h4.5A2.25 2.25 0 0 1 12 5.25v4.5A2.25 2.25 0 0 1 9.75 12h-4.5A2.25 2.25 0 0 1 3 9.75v-4.5Z'],
+  },
   'face-blur': {
     tile: 'tile-emerald',
     paths: [

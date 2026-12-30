@@ -1,5 +1,6 @@
 import { clearCachedModel, getCachedModel, MODEL_CACHE_KEY } from '@/lib/splitter/modelCache'
 import { clearTinyAsrCache, listTinyAsrCache } from '@/lib/stt/tinyasrCache'
+import { clearTinyTranslateCache, listTinyTranslateCache } from '@/lib/translate/tinytranslateCache'
 import { clearTtsModels, listTtsModels } from '@/lib/tts/modelDownloader'
 
 export interface StoredModel {
@@ -61,6 +62,19 @@ class TinyAsrModelSource implements ModelSource {
   }
 }
 
+class TinyTranslateModelSource implements ModelSource {
+  readonly id = 'tinytranslate'
+  readonly label = 'مدل‌های ترجمه TinyTranslate'
+
+  list(): Promise<StoredModel[]> {
+    return listTinyTranslateCache()
+  }
+
+  clear(): Promise<void> {
+    return clearTinyTranslateCache()
+  }
+}
+
 export class ModelInventory {
   constructor(private readonly sources: readonly ModelSource[]) {}
 
@@ -87,4 +101,5 @@ export const modelInventory = new ModelInventory([
   new TtsModelSource(),
   new SplitterModelSource(),
   new TinyAsrModelSource(),
+  new TinyTranslateModelSource(),
 ])

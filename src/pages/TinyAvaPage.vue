@@ -129,12 +129,12 @@ onBeforeUnmount(() => {
 
 <template>
   <PageStub
-    title="تبدیل متن به گفتار Tiny Ava"
+    title="تبدیل متن به گفتار"
     description="تبدیل سریع متن فارسی و انگلیسی به گفتار با مدل سبک و سه صدای طبیعی؛ بدون کلون صدا و کاملاً آفلاین."
     :icon="icon"
     tile="tile-emerald"
   >
-    <ToolTabs kind="tinyava" history-title="تاریخچه گفتار Tiny Ava" source-label="متن">
+    <ToolTabs kind="tinyava" history-title="تاریخچه تبدیل متن به گفتار" source-label="متن">
       <ModelGate model-id="tiny-ava">
         <div class="space-y-5">
           <section class="card space-y-4 p-5 sm:p-6">

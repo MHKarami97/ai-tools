@@ -70,7 +70,7 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
   },
   {
     id: 'tiny-ava',
-    name: 'تبدیل متن به گفتار Tiny Ava',
+    name: 'تبدیل متن به گفتار',
     nameEn: 'Tiny Ava v2 (bilingual FA/EN)',
     description: 'مدل سبک تبدیل متن به گفتار فارسی و انگلیسی با سه صدای زنانه و آوانگاری فارسی؛ جایگزین سریع برای ابزار تبدیل متن به گفتار.',
     version: 'v2 / cc-by-4.0',
@@ -102,7 +102,7 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
     },
     backends: ['wasm', 'webgpu'],
     hardware: 'پردازندهٔ چند هسته‌ای؛ حدود ۲۰۰ مگابایت رم آزاد',
-    tools: [{ name: 'tinyava', label: 'تبدیل متن به گفتار Tiny Ava' }],
+    tools: [{ name: 'tinyava', label: 'تبدیل متن به گفتار' }],
     deletable: true,
     integrity: 'size',
   },
@@ -189,7 +189,7 @@ export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
   },
   {
     id: 'khatkhan-ocr',
-    name: 'تشخیص متن فارسی (خطخوان)',
+    name: 'تشخیص متن فارسی از PDF و تصویر',
     nameEn: 'Khatkhan v1.0 (OCR)',
     description:
       'مدل تشخیص متن چاپی فارسی از PDF و تصویر با یک تشخیص‌دهندهٔ خط و دو خوانندهٔ کاراکتر و عدد؛ بخش‌های نامطمئن را نشانه‌گذاری می‌کند و کاملاً محلی اجرا می‌شود.',

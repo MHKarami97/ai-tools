@@ -163,6 +163,14 @@ export type DenoiseEntryState = {
   duration: number
 }
 
+export type TinyTranslateEntryState = {
+  input: string
+  output: string
+  sourceLang: string
+  targetLang: string
+  mode: 'text' | 'live'
+}
+
 export type TranslationEntryState = {
   input: string
   output: string

@@ -277,12 +277,12 @@ onBeforeUnmount(() => void client.terminate())
 
 <template>
   <PageStub
-    title="تشخیص متن فارسی از PDF و تصویر (خطخوان)"
-    description="استخراج متن چاپی فارسی از فایل PDF و تصویر با مدل خطخوان؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
+    title="تشخیص متن فارسی از PDF و تصویر"
+    description="استخراج متن چاپی فارسی از فایل PDF و تصویر؛ پردازش کاملاً محلی روی دستگاه شما انجام می‌شود."
     :icon="icon"
     tile="tile-sky"
   >
-    <ToolTabs kind="khatkhan-ocr" history-title="تاریخچه تشخیص متن فارسی (خطخوان)" source-label="ورودی">
+    <ToolTabs kind="khatkhan-ocr" history-title="تاریخچه تشخیص متن فارسی" source-label="ورودی">
       <ModelGate model-id="khatkhan-ocr">
         <div class="space-y-5">
           <section class="card space-y-4 p-5 sm:p-6">

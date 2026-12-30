@@ -23,6 +23,7 @@ export type HistoryKind =
   | 'segment'
   | 'denoise'
   | 'translate'
+  | 'tinytranslate'
   | 'doc-layout'
   | 'face-blur'
   | 'head-anonymize'
