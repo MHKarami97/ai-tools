@@ -301,7 +301,6 @@ onBeforeUnmount(() => void client.terminate())
             <div class="flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span class="badge badge-muted">{{ lineCount }} خط</span>
               <span class="badge badge-muted">{{ wordCount }} کلمه</span>
-              <span v-if="result.detector" class="badge badge-muted" dir="ltr">{{ result.detector }}</span>
             </div>
             <textarea
               v-if="result.text"

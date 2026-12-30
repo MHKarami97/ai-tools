@@ -14,7 +14,6 @@ const client = new KhatkhanOcrClient()
 const route = useRoute()
 const MAX_SIDE = 2560
 const MAX_PDF_PAGES = 20
-const MODEL_LABEL = 'Khatkhan v1.0'
 const CLEAN_COLOR = '#10b981'
 const REVIEW_COLOR = '#b45309'
 
@@ -326,7 +325,6 @@ onBeforeUnmount(() => void client.terminate())
               <span class="badge badge-muted">{{ lineCount }} خط</span>
               <span class="badge badge-muted">{{ wordCount }} کلمه</span>
               <span v-if="reviewLines.length" class="badge badge-amber">{{ reviewLines.length }} خط نیازمند بازبینی</span>
-              <span class="badge badge-muted" dir="ltr">{{ MODEL_LABEL }}</span>
             </div>
             <textarea
               v-if="result.text"

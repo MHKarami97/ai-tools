@@ -7,9 +7,9 @@ import type { ModelDefinition } from './types'
 export const MODEL_DEFINITIONS: readonly ModelDefinition[] = [
   {
     id: 'lilak',
-    name: 'دیکشنری غلط‌یاب لیلک',
+    name: 'دیکشنری غلط‌یاب فارسی',
     nameEn: 'Lilak Persian Dictionary',
-    description: 'واژه‌نامه فارسی لیلک برای غلط‌یابی املایی؛ سبک و بدون مدل زبانی.',
+    description: 'واژه‌نامه فارسی برای غلط‌یابی املایی؛ سبک و بدون مدل زبانی.',
     version: '1.0 (lexicon 99,059 words)',
     files: [{ path: '/models/lilak/lexicon.txt', size: 1722857 }],
     approxSize: 1722857,
