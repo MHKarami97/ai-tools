@@ -24,11 +24,14 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
 
       - name: Install dependencies
         run: npm ci
+        env:
+          # Native/CUDA binaries are only used by Node-side tests; the site runs ONNX in the browser.
+          ONNXRUNTIME_NODE_INSTALL: skip
 
       - name: Copy ORT runtime files
         run: node scripts/copy-ort-assets.mjs
