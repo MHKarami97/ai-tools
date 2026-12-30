@@ -71,7 +71,9 @@ let liveDebounce: number | null = null
 let liveTranslateQueued = false
 let liveTranslateInFlight = false
 let liveTranslationPromise: Promise<void> | null = null
-let liveLastTranslated = ''
+let liveStableSource = ''
+let liveStableTranslation = ''
+let liveLastPending = ''
 
 const targetVariants = computed(() => TINYTRANSLATE_VARIANTS[targetLang.value] ?? [])
 const liveTargetLabel = computed(() => languageLabel(liveTargetLang.value))
@@ -282,7 +284,7 @@ tinyLiveClient.onProgress = (progress) => {
 
 tinyLiveClient.onEvents = (events, reset) => {
   applyLiveEvents(events, reset)
-  if (reset) liveLastTranslated = ''
+  if (reset) resetLiveTranslationState()
   scheduleLiveTranslation()
 }
 
@@ -314,30 +316,79 @@ function scheduleLiveTranslation(): void {
   }, 700)
 }
 
+function resetLiveTranslationState(): void {
+  liveStableSource = ''
+  liveStableTranslation = ''
+  liveLastPending = ''
+  liveOutput.value = ''
+}
+
+function liveTextChunks(): { committed: string; pending: string } {
+  return {
+    committed: wordsToText(liveWords.value).trim(),
+    pending: wordsToText([...liveOpenWords.value, ...liveTailWords.value]).trim(),
+  }
+}
+
 async function runLiveTranslation(): Promise<void> {
   if (!liveActive.value) return
   if (liveTranslateInFlight) {
     liveTranslateQueued = true
     return
   }
-  const sourceText = liveTranscriptText.value.trim()
-  if (!sourceText || sourceText === liveLastTranslated) return
+  const { committed, pending } = liveTextChunks()
+  if (!committed && !pending) return
+  if (committed === liveStableSource && pending === liveLastPending) {
+    if (liveActive.value) liveStatus.value = 'در حال شنیدن...'
+    return
+  }
   liveTranslateInFlight = true
   liveStatus.value = 'در حال ترجمه...'
   liveTranslationPromise = (async () => {
     try {
-      const result = await translateClient.translate({
-        text: sourceText,
-        source: 'fa',
-        target: liveTargetLang.value,
-        ctrl: 0,
-        onPartial: (partial) => {
-          liveOutput.value = partial
-        },
-        onProgress: applyProgress,
-      })
-      liveOutput.value = result.text
-      liveLastTranslated = sourceText
+      if (committed !== liveStableSource) {
+        if (committed.startsWith(liveStableSource)) {
+          const delta = committed.slice(liveStableSource.length).trim()
+          if (delta) {
+            const result = await translateClient.translate({
+              text: delta,
+              source: 'fa',
+              target: liveTargetLang.value,
+              ctrl: 0,
+              onProgress: applyProgress,
+            })
+            liveStableTranslation = `${liveStableTranslation} ${result.text}`.trim()
+          }
+        } else {
+          const result = await translateClient.translate({
+            text: committed,
+            source: 'fa',
+            target: liveTargetLang.value,
+            ctrl: 0,
+            onProgress: applyProgress,
+          })
+          liveStableTranslation = result.text.trim()
+        }
+        liveStableSource = committed
+      }
+
+      let pendingTranslation = ''
+      if (pending) {
+        const result = await translateClient.translate({
+          text: pending,
+          source: 'fa',
+          target: liveTargetLang.value,
+          ctrl: 0,
+          onPartial: (partial) => {
+            liveOutput.value = `${liveStableTranslation} ${partial}`.trim()
+          },
+          onProgress: applyProgress,
+        })
+        pendingTranslation = result.text
+      }
+
+      liveLastPending = pending
+      liveOutput.value = `${liveStableTranslation} ${pendingTranslation}`.trim()
       if (liveActive.value) liveStatus.value = 'در حال شنیدن...'
     } catch (error) {
       if (liveActive.value) {
@@ -366,8 +417,7 @@ async function startLive(): Promise<void> {
   if (liveActive.value || liveStarting.value) return
   errorMessage.value = ''
   resetLiveTranscript()
-  liveOutput.value = ''
-  liveLastTranslated = ''
+  resetLiveTranslationState()
   liveTranslateQueued = false
   liveStatus.value = 'در حال آماده‌سازی تبدیل گفتار به متن...'
   const token = ++liveToken
@@ -428,21 +478,29 @@ async function stopLive(): Promise<void> {
       liveStatus.value = 'گفتاری شناسایی نشد.'
       return
     }
-    if (transcript !== liveLastTranslated) {
-      liveStatus.value = 'در حال ترجمه...'
-      const result = await translateClient.translate({
-        text: transcript,
-        source: 'fa',
-        target: liveTargetLang.value,
-        ctrl: 0,
-        onPartial: (partial) => {
-          liveOutput.value = partial
-        },
-        onProgress: applyProgress,
-      })
-      liveOutput.value = result.text
-      liveLastTranslated = transcript
+    if (transcript !== liveStableSource) {
+      const extendsStable = transcript.startsWith(liveStableSource)
+      const missing = extendsStable ? transcript.slice(liveStableSource.length).trim() : transcript
+      if (missing) {
+        liveStatus.value = 'در حال ترجمه...'
+        const result = await translateClient.translate({
+          text: missing,
+          source: 'fa',
+          target: liveTargetLang.value,
+          ctrl: 0,
+          onPartial: (partial) => {
+            liveOutput.value = `${liveStableTranslation} ${partial}`.trim()
+          },
+          onProgress: applyProgress,
+        })
+        liveStableTranslation = extendsStable
+          ? `${liveStableTranslation} ${result.text}`.trim()
+          : result.text.trim()
+      }
+      liveStableSource = transcript
+      liveLastPending = ''
     }
+    liveOutput.value = liveStableTranslation || liveOutput.value
     await saveHistory(transcript, liveOutput.value, 'fa', liveTargetLang.value, 'live')
     liveStatus.value = 'گفتار و ترجمه ذخیره شد.'
   } catch (error) {
@@ -462,14 +520,12 @@ function cancelLive(): void {
   void stopMicrophone()
   tinyLiveClient.cancel()
   resetLiveTranscript()
-  liveOutput.value = ''
-  liveLastTranslated = ''
+  resetLiveTranslationState()
   liveStatus.value = 'گفتار زنده لغو شد.'
 }
 
 function onLiveTargetChange(): void {
-  liveLastTranslated = ''
-  liveOutput.value = ''
+  resetLiveTranslationState()
   if (liveActive.value && liveTranscriptText.value.trim()) scheduleLiveTranslation()
 }
 
@@ -495,7 +551,9 @@ async function loadFromQuery(): Promise<void> {
     if (sameLanguage(state.targetLang)) liveTargetLang.value = state.targetLang
     liveTranscript.value = state.input ?? ''
     liveOutput.value = state.output ?? ''
-    liveLastTranslated = liveTranscript.value
+    liveStableSource = ''
+    liveStableTranslation = state.output ?? ''
+    liveLastPending = ''
   } else {
     mode.value = 'text'
     text.value = state.input ?? ''
