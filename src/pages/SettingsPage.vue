@@ -8,12 +8,13 @@ import SystemInfoPanel from '@/components/SystemInfoPanel.vue'
 import ThreadStatus from '@/components/ThreadStatus.vue'
 import ModelsPanel from '@/components/ModelsPanel.vue'
 
-type SettingsTab = 'system' | 'models' | 'storage'
+type SettingsTab = 'system' | 'models' | 'storage' | 'about'
 
 const tabs: { id: SettingsTab; label: string }[] = [
   { id: 'system', label: 'سیستم و سخت‌افزار' },
   { id: 'models', label: 'مدل‌ها و کش' },
   { id: 'storage', label: 'فضای ذخیره‌سازی' },
+  { id: 'about', label: 'درباره' },
 ]
 
 const activeTab = ref<SettingsTab>('system')
@@ -68,7 +69,7 @@ onMounted(refresh)
   >
     <div class="space-y-5">
       <div
-        class="grid grid-cols-3 gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1.5 dark:border-white/10 dark:bg-white/5"
+        class="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1.5 dark:border-white/10 dark:bg-white/5 sm:grid-cols-4"
         role="tablist"
         aria-label="بخش‌های تنظیمات"
       >
@@ -186,7 +187,7 @@ onMounted(refresh)
       </div>
 
       <div
-        v-else
+        v-else-if="activeTab === 'storage'"
         id="settings-panel-storage"
         role="tabpanel"
         aria-labelledby="settings-tab-storage"
@@ -236,6 +237,56 @@ onMounted(refresh)
         <p v-if="persisted !== null" class="callout" :class="persisted ? 'callout-info' : 'callout-warn'">
           {{ persisted ? 'ذخیره‌سازی پایدار فعال شد.' : 'سیستم درخواست ذخیره پایدار را نپذیرفت.' }}
         </p>
+      </div>
+
+      <div
+        v-else
+        id="settings-panel-about"
+        role="tabpanel"
+        aria-labelledby="settings-tab-about"
+        class="space-y-5"
+      >
+        <div
+          class="card relative overflow-hidden border-emerald-200/60 bg-gradient-to-bl from-emerald-50/80 via-white/80 to-sky-50/70 p-6 sm:p-8 dark:border-emerald-400/10 dark:from-emerald-950/30 dark:via-slate-900/70 dark:to-sky-950/20"
+        >
+          <div
+            class="pointer-events-none absolute -left-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl dark:bg-emerald-400/10"
+            aria-hidden="true"
+          />
+          <div class="relative">
+            <span class="eyebrow">توسعه‌دهنده</span>
+            <h2 class="section-title mt-2 mb-4">درباره</h2>
+            <p class="text-sm leading-8 text-slate-700 dark:text-slate-300 sm:text-base">
+              این پروژه توسط
+              <strong class="font-bold text-slate-900 dark:text-white">محمدحسین کرمی</strong>
+              ساخته و منتشر شده است.
+            </p>
+            <div class="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              <a
+                href="https://mhkarami97.ir"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary w-full sm:w-auto"
+              >
+                <svg
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"
+                  />
+                </svg>
+                <span dir="ltr">mhkarami97.ir</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </PageStub>
