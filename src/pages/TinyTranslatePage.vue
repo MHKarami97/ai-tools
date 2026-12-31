@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import AppSelect from '@/components/AppSelect.vue'
+import AudioFileInput from '@/components/AudioFileInput.vue'
 import ModelGate from '@/components/ModelGate.vue'
 import PageStub from '@/components/PageStub.vue'
 import TextFileInput from '@/components/TextFileInput.vue'
@@ -35,6 +37,29 @@ const tinySpeechClient = new TinyAvaClient()
 const MAX_INPUT_CHARS = 4000
 const LIVE_SPEAK_IDLE_MS = 500
 
+const languageOptions = TINYTRANSLATE_LANGUAGES.map((language) => ({
+  value: language.code,
+  label: language.label,
+  badge: language.code.toUpperCase(),
+}))
+const voiceOptions = TINY_AVA_VOICE_OPTIONS.map((item) => ({ value: item.id, label: item.label }))
+const FORMALITY_OPTIONS = [
+  { value: 0, label: 'خودکار' },
+  { value: 2, label: 'غیررسمی' },
+  { value: 4, label: 'رسمی' },
+  { value: 8, label: 'جمع مخاطب' },
+] as const
+const SPEAKER_OPTIONS = [
+  { value: 0, label: 'خودکار' },
+  { value: 1, label: 'زن' },
+  { value: 32, label: 'مرد' },
+] as const
+const LISTENER_OPTIONS = [
+  { value: 0, label: 'خودکار' },
+  { value: 16, label: 'زن' },
+  { value: 64, label: 'مرد' },
+] as const
+
 const icon = [
   'm10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.25A2.25 2.25 0 0 1 5.25 3h4.5A2.25 2.25 0 0 1 12 5.25v4.5A2.25 2.25 0 0 1 9.75 12h-4.5A2.25 2.25 0 0 1 3 9.75v-4.5Z',
 ]
@@ -53,6 +78,7 @@ const variant = ref(0)
 const text = ref('')
 const output = ref('')
 const busy = ref(false)
+const audioBusy = ref(false)
 const progressLabel = ref('')
 const downloadInfo = ref<{ label: string; loaded: number; total: number } | null>(null)
 const errorMessage = ref('')
@@ -60,6 +86,7 @@ const copied = ref(false)
 const savedId = ref<number | null>(null)
 const speech = ref<SpeechTarget | null>(null)
 
+const liveSourceLang = ref<SpeechLang>('fa')
 const liveTargetLang = ref('en')
 const liveActive = ref(false)
 const liveStarting = ref(false)
@@ -90,7 +117,14 @@ let liveAudio: HTMLAudioElement | null = null
 let liveAudioFinish: (() => void) | null = null
 
 const targetVariants = computed(() => TINYTRANSLATE_VARIANTS[targetLang.value] ?? [])
+const variantOptions = computed(() =>
+  targetVariants.value.map((item) => ({ value: item.id, label: item.label })),
+)
+const liveSourceLabel = computed(() => languageLabel(liveSourceLang.value))
 const liveTargetLabel = computed(() => languageLabel(liveTargetLang.value))
+const liveTargetOptions = computed(() =>
+  languageOptions.filter((option) => option.value !== liveSourceLang.value),
+)
 const liveTranscriptText = computed(() =>
   wordsToText([...liveWords.value, ...liveOpenWords.value, ...liveTailWords.value]),
 )
@@ -119,6 +153,17 @@ function currentInput(): string {
   return text.value.length > MAX_INPUT_CHARS ? text.value.slice(0, MAX_INPUT_CHARS) : text.value
 }
 
+function onAudioLoaded(payload: { text: string; lang: string; name: string }): void {
+  text.value = payload.text
+  output.value = ''
+  copied.value = false
+  errorMessage.value = ''
+  if (payload.lang === 'fa' || payload.lang === 'en') {
+    sourceLang.value = payload.lang
+    onLanguageChange('source')
+  }
+}
+
 function applyProgress(progress: TinyTranslateProgress): void {
   if (progress.kind === 'download') {
     if (!progress.file) return
@@ -141,6 +186,13 @@ function onLanguageChange(which: 'source' | 'target'): void {
     sourceLang.value = targetLang.value === 'en' ? 'fa' : 'en'
   }
   variant.value = 0
+}
+
+function selectLanguage(which: 'source' | 'target', value: string | number | null): void {
+  if (typeof value !== 'string') return
+  if (which === 'source') sourceLang.value = value
+  else targetLang.value = value
+  onLanguageChange(which)
 }
 
 function swapLanguages(): void {
@@ -249,10 +301,28 @@ function download(value: string, name = 'translation.txt'): void {
   URL.revokeObjectURL(url)
 }
 
-function applyLiveEvents(events: readonly TinyAsrEvent[], reset: boolean): void {
+function normalizeLiveLanguage(lang: string): SpeechLang | null {
+  const base = lang.toLowerCase().split('-')[0]
+  if (base === 'en') return 'en'
+  if (base === 'fa') return 'fa'
+  return null
+}
+
+function setLiveSourceLang(lang: string): boolean {
+  const next = normalizeLiveLanguage(lang)
+  if (!next || next === liveSourceLang.value) return false
+  liveSourceLang.value = next
+  if (liveTargetLang.value === next) {
+    liveTargetLang.value = next === 'en' ? 'fa' : 'en'
+  }
+  return true
+}
+
+function applyLiveEvents(events: readonly TinyAsrEvent[], reset: boolean): boolean {
   let words = reset ? [] : [...liveWords.value]
   let open = reset ? [] : [...liveOpenWords.value]
   let tail = reset ? [] : [...liveTailWords.value]
+  let sourceChanged = false
 
   for (const event of events) {
     switch (event.type) {
@@ -271,6 +341,7 @@ function applyLiveEvents(events: readonly TinyAsrEvent[], reset: boolean): void 
         tail = [...event.tail]
         break
       case 'language':
+        if (setLiveSourceLang(event.lang)) sourceChanged = true
         break
     }
   }
@@ -278,6 +349,7 @@ function applyLiveEvents(events: readonly TinyAsrEvent[], reset: boolean): void 
   liveWords.value = words
   liveOpenWords.value = open
   liveTailWords.value = tail
+  return sourceChanged
 }
 
 function resetLiveTranscript(): void {
@@ -296,9 +368,14 @@ tinyLiveClient.onProgress = (progress) => {
   if (mode.value === 'live' && (liveActive.value || liveStarting.value)) applyLiveAsrProgress(progress)
 }
 
+tinyLiveClient.onLanguage = (lang: string) => {
+  if (mode.value !== 'live') return
+  setLiveSourceLang(lang)
+}
+
 tinyLiveClient.onEvents = (events, reset) => {
-  applyLiveEvents(events, reset)
-  if (reset) resetLiveTranslationState()
+  const sourceChanged = applyLiveEvents(events, reset)
+  if (reset || sourceChanged) resetLiveTranslationState()
   scheduleLiveTranslation()
   scheduleLiveSpeech()
 }
@@ -448,7 +525,7 @@ async function runLiveTranslation(): Promise<void> {
           if (delta) {
             const result = await translateClient.translate({
               text: delta,
-              source: 'fa',
+              source: liveSourceLang.value,
               target: liveTargetLang.value,
               ctrl: 0,
               onProgress: applyProgress,
@@ -458,7 +535,7 @@ async function runLiveTranslation(): Promise<void> {
         } else {
           const result = await translateClient.translate({
             text: committed,
-            source: 'fa',
+            source: liveSourceLang.value,
             target: liveTargetLang.value,
             ctrl: 0,
             onProgress: applyProgress,
@@ -472,7 +549,7 @@ async function runLiveTranslation(): Promise<void> {
       if (pending) {
         const result = await translateClient.translate({
           text: pending,
-          source: 'fa',
+          source: liveSourceLang.value,
           target: liveTargetLang.value,
           ctrl: 0,
           onPartial: (partial) => {
@@ -513,6 +590,8 @@ async function stopMicrophone(): Promise<void> {
 async function startLive(): Promise<void> {
   if (liveActive.value || liveStarting.value) return
   errorMessage.value = ''
+  liveSourceLang.value = 'fa'
+  if (liveTargetLang.value === liveSourceLang.value) liveTargetLang.value = 'en'
   resetLiveTranscript()
   resetLiveTranslationState()
   liveTranslateQueued = false
@@ -522,7 +601,7 @@ async function startLive(): Promise<void> {
 
   try {
     await requestPersistentStorage()
-    await tinyLiveClient.startLive()
+    await tinyLiveClient.startLive({ auto: true })
     if (token !== liveToken) return
     liveStatus.value = 'در حال آماده‌سازی میکروفون...'
     const capture = new MicrophoneCapture()
@@ -584,7 +663,7 @@ async function stopLive(): Promise<void> {
         liveStatus.value = 'در حال ترجمه...'
         const result = await translateClient.translate({
           text: missing,
-          source: 'fa',
+          source: liveSourceLang.value,
           target: liveTargetLang.value,
           ctrl: 0,
           onPartial: (partial) => {
@@ -600,7 +679,7 @@ async function stopLive(): Promise<void> {
       liveLastPending = ''
     }
     liveOutput.value = liveStableTranslation || liveOutput.value
-    await saveHistory(transcript, liveOutput.value, 'fa', liveTargetLang.value, 'live')
+    await saveHistory(transcript, liveOutput.value, liveSourceLang.value, liveTargetLang.value, 'live')
     liveStatus.value = 'گفتار و ترجمه ذخیره شد.'
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : String(error)
@@ -630,8 +709,14 @@ function onLiveTargetChange(): void {
   if (liveActive.value && liveTranscriptText.value.trim()) scheduleLiveTranslation()
 }
 
+function selectLiveTargetLang(value: string | number | null): void {
+  if (typeof value !== 'string' || value === liveSourceLang.value) return
+  liveTargetLang.value = value
+  onLiveTargetChange()
+}
+
 function switchMode(next: Mode): void {
-  if (busy.value || liveStarting.value || liveActive.value) return
+  if (busy.value || audioBusy.value || liveStarting.value || liveActive.value) return
   mode.value = next
   errorMessage.value = ''
   progressLabel.value = ''
@@ -694,7 +779,7 @@ onBeforeUnmount(() => {
 <template>
   <PageStub
     title="ترجمه متن"
-    description="ترجمه محلی متن و گفتار بین ۸۲ زبان؛ گفتار زنده فارسی و خواندن ترجمه به فارسی یا انگلیسی"
+    description="ترجمه محلی متن و گفتار بین ۸۲ زبان؛ بارگذاری فایل صوتی و گفتار زنده با تشخیص خودکار فارسی و انگلیسی و خواندن ترجمه به فارسی یا انگلیسی"
     :icon="icon"
     tile="tile-sky"
   >
@@ -715,7 +800,7 @@ onBeforeUnmount(() => {
                 ? 'bg-white text-emerald-700 shadow-md shadow-slate-900/5 dark:bg-slate-800 dark:text-emerald-300'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
             "
-            :disabled="busy || liveActive || liveStarting"
+            :disabled="busy || audioBusy || liveActive || liveStarting"
             @click="switchMode('text')"
           >
             ترجمه متن
@@ -730,7 +815,7 @@ onBeforeUnmount(() => {
                 ? 'bg-white text-emerald-700 shadow-md shadow-slate-900/5 dark:bg-slate-800 dark:text-emerald-300'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
             "
-            :disabled="busy || liveActive || liveStarting"
+            :disabled="busy || audioBusy || liveActive || liveStarting"
             @click="switchMode('live')"
           >
             گفتار زنده
@@ -740,19 +825,19 @@ onBeforeUnmount(() => {
         <template v-if="mode === 'text'">
           <section class="card space-y-4 p-5 sm:p-6">
             <div class="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-              <label class="space-y-1.5">
+              <div class="space-y-1.5">
                 <span class="label">زبان مبدأ</span>
-                <select
-                  v-model="sourceLang"
-                  class="input"
+                <AppSelect
+                  :model-value="sourceLang"
+                  :options="languageOptions"
                   :disabled="busy"
-                  @change="onLanguageChange('source')"
-                >
-                  <option v-for="language in TINYTRANSLATE_LANGUAGES" :key="language.code" :value="language.code">
-                    {{ language.label }}
-                  </option>
-                </select>
-              </label>
+                  searchable
+                  search-placeholder="جستجوی زبان..."
+                  empty-text="زبانی یافت نشد"
+                  aria-label="زبان مبدأ"
+                  @update:model-value="(value) => selectLanguage('source', value)"
+                />
+              </div>
               <button
                 type="button"
                 class="btn btn-secondary btn-sm sm:mb-1"
@@ -762,57 +847,70 @@ onBeforeUnmount(() => {
               >
                 ↔ جابه‌جایی
               </button>
-              <label class="space-y-1.5">
+              <div class="space-y-1.5">
                 <span class="label">زبان مقصد</span>
-                <select
-                  v-model="targetLang"
-                  class="input"
+                <AppSelect
+                  :model-value="targetLang"
+                  :options="languageOptions"
                   :disabled="busy"
-                  @change="onLanguageChange('target')"
-                >
-                  <option v-for="language in TINYTRANSLATE_LANGUAGES" :key="language.code" :value="language.code">
-                    {{ language.label }}
-                  </option>
-                </select>
-              </label>
+                  searchable
+                  search-placeholder="جستجوی زبان..."
+                  empty-text="زبانی یافت نشد"
+                  aria-label="زبان مقصد"
+                  @update:model-value="(value) => selectLanguage('target', value)"
+                />
+              </div>
             </div>
 
             <div class="grid gap-3 sm:grid-cols-3">
-              <label class="space-y-1.5">
+              <div class="space-y-1.5">
                 <span class="label">لحن</span>
-                <select v-model="formality" class="input" :disabled="busy">
-                  <option :value="0">خودکار</option>
-                  <option :value="2">غیررسمی</option>
-                  <option :value="4">رسمی</option>
-                  <option :value="8">جمع مخاطب</option>
-                </select>
-              </label>
-              <label class="space-y-1.5">
+                <AppSelect
+                  v-model="formality"
+                  :options="FORMALITY_OPTIONS"
+                  :disabled="busy"
+                  aria-label="لحن"
+                />
+              </div>
+              <div class="space-y-1.5">
                 <span class="label">جنسیت گوینده</span>
-                <select v-model="speaker" class="input" :disabled="busy">
-                  <option :value="0">خودکار</option>
-                  <option :value="1">زن</option>
-                  <option :value="32">مرد</option>
-                </select>
-              </label>
-              <label class="space-y-1.5">
+                <AppSelect
+                  v-model="speaker"
+                  :options="SPEAKER_OPTIONS"
+                  :disabled="busy"
+                  aria-label="جنسیت گوینده"
+                />
+              </div>
+              <div class="space-y-1.5">
                 <span class="label">جنسیت مخاطب</span>
-                <select v-model="listener" class="input" :disabled="busy">
-                  <option :value="0">خودکار</option>
-                  <option :value="16">زن</option>
-                  <option :value="64">مرد</option>
-                </select>
-              </label>
+                <AppSelect
+                  v-model="listener"
+                  :options="LISTENER_OPTIONS"
+                  :disabled="busy"
+                  aria-label="جنسیت مخاطب"
+                />
+              </div>
             </div>
 
-            <label v-if="targetVariants.length" class="block space-y-1.5">
+            <div v-if="targetVariants.length" class="space-y-1.5">
               <span class="label">گونهٔ زبان مقصد</span>
-              <select v-model="variant" class="input" :disabled="busy">
-                <option v-for="item in targetVariants" :key="item.id" :value="item.id">{{ item.label }}</option>
-              </select>
-            </label>
+              <AppSelect
+                v-model="variant"
+                :options="variantOptions"
+                :disabled="busy"
+                aria-label="گونهٔ زبان مقصد"
+              />
+            </div>
 
-            <TextFileInput @loaded="(payload) => (text = payload.text.slice(0, MAX_INPUT_CHARS))" />
+            <div class="grid gap-4 lg:grid-cols-2">
+              <TextFileInput @loaded="(payload) => (text = payload.text.slice(0, MAX_INPUT_CHARS))" />
+              <AudioFileInput
+                :max-chars="MAX_INPUT_CHARS"
+                :disabled="busy"
+                @loaded="onAudioLoaded"
+                @busy="audioBusy = $event"
+              />
+            </div>
             <label class="space-y-1.5" for="tinytranslate-text">
               <span class="label">متن ورودی (حداکثر {{ MAX_INPUT_CHARS }} کاراکتر)</span>
               <textarea
@@ -822,12 +920,12 @@ onBeforeUnmount(() => {
                 rows="8"
                 :maxlength="MAX_INPUT_CHARS"
                 class="input min-h-44 resize-y leading-8"
-                placeholder="متن موردنظر را وارد کنید یا فایل متنی بارگذاری کنید"
-                :disabled="busy"
+                placeholder="متن موردنظر را وارد کنید یا فایل متنی یا صوتی بارگذاری کنید"
+                :disabled="busy || audioBusy"
               />
             </label>
             <div class="flex flex-wrap items-center gap-3 pt-2">
-              <button type="button" class="btn btn-primary" :disabled="busy" @click="translate">
+              <button type="button" class="btn btn-primary" :disabled="busy || audioBusy" @click="translate">
                 {{ busy ? 'در حال ترجمه...' : 'ترجمه کن' }}
               </button>
               <span class="text-xs text-slate-500 dark:text-slate-400">
@@ -901,25 +999,28 @@ onBeforeUnmount(() => {
             <div class="grid gap-3 sm:grid-cols-[1fr_1fr] sm:items-end">
               <div class="space-y-1.5">
                 <span class="label">زبان گفتار (ورودی)</span>
-                <div class="input flex items-center text-slate-600 dark:text-slate-300">فارسی — تشخیص خودکار گفتار</div>
+                <div class="input flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                  <span>{{ liveSourceLabel }} — تشخیص خودکار گفتار</span>
+                  <span class="badge badge-muted">{{ liveSourceLang.toUpperCase() }}</span>
+                </div>
               </div>
-              <label class="space-y-1.5">
+              <div class="space-y-1.5">
                 <span class="label">زبان مقصد ترجمه</span>
-                <select
-                  v-model="liveTargetLang"
-                  class="input"
+                <AppSelect
+                  :model-value="liveTargetLang"
+                  :options="liveTargetOptions"
                   :disabled="liveActive || liveStarting"
-                  @change="onLiveTargetChange"
-                >
-                  <option v-for="language in TINYTRANSLATE_LANGUAGES" :key="language.code" :value="language.code">
-                    {{ language.label }}
-                  </option>
-                </select>
-              </label>
+                  searchable
+                  search-placeholder="جستجوی زبان..."
+                  empty-text="زبانی یافت نشد"
+                  aria-label="زبان مقصد ترجمه"
+                  @update:model-value="selectLiveTargetLang"
+                />
+              </div>
             </div>
             <p class="text-xs leading-6 text-slate-500 dark:text-slate-400">
-              در این حالت صحبت فارسی شما به‌صورت زنده به متن تبدیل و سپس به زبان مقصد ترجمه می‌شود. مدل گفتار و جفت
-              زبان انتخاب‌شده در اولین استفاده به‌صورت محلی آماده می‌شوند.
+              در این حالت گفتار فارسی یا انگلیسی به‌صورت خودکار تشخیص داده می‌شود، به متن تبدیل و سپس به زبان مقصد
+              ترجمه می‌شود. مدل گفتار و جفت زبان انتخاب‌شده در اولین استفاده به‌صورت محلی آماده می‌شوند.
             </p>
             <div class="flex flex-wrap items-center gap-2">
               <button
@@ -979,7 +1080,7 @@ onBeforeUnmount(() => {
           <div class="grid gap-4 sm:grid-cols-2">
             <section class="card space-y-3 p-5 sm:p-6">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base font-bold">متن گفتار (فارسی)</h2>
+                <h2 class="text-base font-bold">متن گفتار ({{ liveSourceLabel }})</h2>
                 <span v-if="liveActive" class="badge badge-muted">زنده</span>
               </div>
               <p
@@ -1036,14 +1137,18 @@ onBeforeUnmount(() => {
                   {{ liveSpeakStatus }}
                 </span>
               </div>
-              <label class="block space-y-1.5">
+              <div class="block space-y-1.5">
                 <span class="label">صدای پخش ترجمه</span>
-                <select v-model="liveSpeakVoice" class="input" :disabled="!liveSpeechLang || liveSpeaking">
-                  <option v-for="item in TINY_AVA_VOICE_OPTIONS" :key="item.id" :value="item.id">
-                    {{ item.label }}
-                  </option>
-                </select>
-              </label>
+                <AppSelect
+                  v-model="liveSpeakVoice"
+                  :options="voiceOptions"
+                  :disabled="!liveSpeechLang || liveSpeaking"
+                  searchable
+                  search-placeholder="جستجوی صدا..."
+                  empty-text="صدایی یافت نشد"
+                  aria-label="صدای پخش ترجمه"
+                />
+              </div>
               <label
                 class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
               >

@@ -22,12 +22,16 @@ interface PendingRequest {
 export class TinyAsrClient {
   onProgress: ((progress: TinyAsrProgress) => void) | null = null;
   onEvents: ((events: readonly TinyAsrEvent[], reset: boolean) => void) | null = null;
+  onLanguage: ((lang: string, confidence: number) => void) | null = null;
   onError: ((message: string) => void) | null = null;
 
   private worker: Worker | null = null;
   private pending: PendingRequest | null = null;
 
-  transcribeFile(audio: Float32Array): Promise<TinyAsrFileResult> {
+  transcribeFile(
+    audio: Float32Array,
+    options: { readonly auto?: boolean } = {},
+  ): Promise<TinyAsrFileResult> {
     this.cancel();
     let worker: Worker;
     try {
@@ -41,12 +45,12 @@ export class TinyAsrClient {
         resolve: (value) => resolve(value as TinyAsrFileResult),
         reject,
       };
-      const request: TinyAsrWorkerRequest = { type: 'file', audio };
+      const request: TinyAsrWorkerRequest = { type: 'file', audio, auto: options.auto === true };
       worker.postMessage(request, [audio.buffer]);
     });
   }
 
-  startLive(): Promise<void> {
+  startLive(options: { readonly auto?: boolean } = {}): Promise<void> {
     this.cancel();
     let worker: Worker;
     try {
@@ -60,7 +64,7 @@ export class TinyAsrClient {
         resolve: () => resolve(),
         reject,
       };
-      const request: TinyAsrWorkerRequest = { type: 'live-start' };
+      const request: TinyAsrWorkerRequest = { type: 'live-start', auto: options.auto === true };
       worker.postMessage(request);
     });
   }
@@ -125,6 +129,9 @@ export class TinyAsrClient {
         break;
       case 'events':
         this.onEvents?.(message.events, message.reset === true);
+        break;
+      case 'language':
+        this.onLanguage?.(message.lang, message.confidence);
         break;
       case 'file-done': {
         const pending = this.pending;

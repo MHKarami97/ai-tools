@@ -1,12 +1,15 @@
 import {
+  TINYASR_AUTO_LANGUAGES,
   TINYASR_CACHE_NAME,
+  TINYASR_EN_FA_MODEL,
+  TINYASR_FA_MODEL,
   TINYASR_LANGUAGE,
-  TINYASR_MODEL_FILE,
-  TINYASR_MODEL_PACKED_FILE,
-  TINYASR_MODEL_PARTS,
+  TINYASR_LID_PACKED_FILE,
+  TINYASR_MODEL_ASSETS,
   TINYASR_SAMPLE_RATE,
   wordsToText,
   type TinyAsrEvent,
+  type TinyAsrModelAsset,
   type TinyAsrWord,
   type TinyAsrWorkerRequest,
   type TinyAsrWorkerResponse,
@@ -24,6 +27,20 @@ const scope = self as unknown as WorkerScope;
 const ASSET_BASE = `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}tinyasr/`;
 const BEAM = 1;
 const FILE_CHUNK_SAMPLES = 80000;
+/** Audio kept for live language checks; older samples fall out of the ring. */
+const LIVE_RING_SAMPLES = TINYASR_SAMPLE_RATE * 12;
+/** Audio buffered before the session starts, so its language is known and the opening words are kept. */
+const LIVE_DECIDE_SAMPLES = TINYASR_SAMPLE_RATE * 2;
+/** Nothing shorter than this is handed to the language identifier. */
+const LID_MIN_SPEECH_SAMPLES = TINYASR_SAMPLE_RATE * 0.6;
+/** tinylid only looks at the first 30 seconds of the audio it is given. */
+const LID_AUDIO_SAMPLES = TINYASR_SAMPLE_RATE * 30;
+const FILE_LID_SAMPLES = TINYASR_SAMPLE_RATE * 60;
+const LID_MIN_CONFIDENCE = 0.5;
+const LID_SWITCH_CONFIDENCE = 0.6;
+const LID_SWITCH_STREAK = 2;
+const LID_CHECK_INTERVAL_MS = 1200;
+const LIVE_SWITCH_MIN_INTERVAL_MS = 4000;
 
 const HELPER_SOURCE = `
 onmessage = ev => {
@@ -83,8 +100,8 @@ interface AssetPart {
 }
 
 function assetParts(file: string): readonly AssetPart[] {
-  if (file === TINYASR_MODEL_PACKED_FILE) return TINYASR_MODEL_PARTS;
-  return [{ file, bytes: 0 }];
+  const asset = TINYASR_MODEL_ASSETS.find((item) => item.packed === file);
+  return asset ? asset.parts : [{ file, bytes: 0 }];
 }
 
 async function fetchAsset(file: string, options: FetchAssetOptions = {}): Promise<ArrayBuffer> {
@@ -189,6 +206,7 @@ interface EngineExports {
   tinyasr_set_para: (...args: number[]) => void;
   tinyasr_set_parallel_for: (...args: number[]) => void;
   tinyasr_clock: () => number;
+  tinyasr_free: (model: number) => void;
   tinyasr_session_new: WasmFn;
   tinyasr_session_push: WasmFn;
   tinyasr_session_finish: (session: number) => number;
@@ -200,6 +218,21 @@ interface EngineExports {
   tinyasr_file_lang: (file: number) => number;
   tinyasr_file_finish: (file: number) => void;
   tinyasr_file_free: (file: number) => void;
+  tinylid_alloc: (bytes: number) => number;
+  tinylid_dealloc: (pointer: number, bytes: number) => void;
+  tinylid_load: (model: number, length: number) => number;
+  tinylid_num_languages: (lid: number) => number;
+  tinylid_language: (lid: number, index: number) => number;
+  tinylid_predict: (
+    lid: number,
+    audio: number,
+    length: number,
+    sampleRate: number,
+    exact: number,
+    out: number,
+  ) => number;
+  tinylid_set_vad: (lid: number, vad: number, length: number) => number;
+  tinylid_speech: (lid: number, audio: number, length: number, out: number) => bigint;
 }
 
 class TinyAsrEngine {
@@ -212,6 +245,11 @@ class TinyAsrEngine {
   private model = 0;
   private modelFile = '';
   private session = 0;
+  private lid = 0;
+  private lidVad = false;
+  private lidLanguages: readonly string[] = [];
+  private lidScratch = 0;
+  private lidScratchBytes = 0;
 
   async instantiate(mainWasm: ArrayBuffer, mtWasm: ArrayBuffer | null, threads: number): Promise<void> {
     if (
@@ -391,6 +429,12 @@ class TinyAsrEngine {
   loadModel(modelData: ArrayBuffer, vadData: ArrayBuffer, paraData: ArrayBuffer | null, file: string): void {
     if (this.model && this.modelFile === file) return;
     const exports = this.requireExports();
+    if (this.model) {
+      this.discardSession();
+      exports.tinyasr_free(this.model);
+      this.model = 0;
+      this.modelFile = '';
+    }
     const [modelPtr, modelLen] = this.putBytes(new Uint8Array(modelData));
     const [vadPtr, vadLen] = this.putBytes(new Uint8Array(vadData));
     const errorPtr = exports.tinyasr_alloc(256);
@@ -517,6 +561,123 @@ class TinyAsrEngine {
     }
   }
 
+  loadLid(modelData: ArrayBuffer, vadData: ArrayBuffer | null): void {
+    if (this.lid) return;
+    const exports = this.requireExports();
+    const [modelPointer, modelLength] = this.putLidBytes(new Uint8Array(modelData));
+    let lid = 0;
+    try {
+      lid = exports.tinylid_load(modelPointer, modelLength);
+    } finally {
+      this.deallocateLid(modelPointer, modelLength);
+    }
+    if (!lid) throw new Error('بارگذاری مدل تشخیص زبان ممکن نشد.');
+
+    if (vadData) {
+      const [vadPointer, vadLength] = this.putLidBytes(new Uint8Array(vadData));
+      try {
+        this.lidVad = exports.tinylid_set_vad(lid, vadPointer, vadLength) === 0;
+      } finally {
+        this.deallocateLid(vadPointer, vadLength);
+      }
+    }
+
+    const count = exports.tinylid_num_languages(lid);
+    const languages: string[] = [];
+    for (let index = 0; index < count; index += 1) {
+      languages.push(this.readString(exports.tinylid_language(lid, index)));
+    }
+    this.lid = lid;
+    this.lidLanguages = languages;
+  }
+
+  detectLanguage(audio: Float32Array, exact = false): { language: string; confidence: number } | null {
+    if (!this.lid || audio.length < LID_MIN_SPEECH_SAMPLES) return null;
+    return this.withLidPcm(audio, (pointer, length) => {
+      if (!this.lidVad) return this.predictAt(pointer, length, exact);
+      const speech = this.ensureLidScratch(length);
+      const count = Number(this.requireExports().tinylid_speech(this.lid, pointer, length, speech));
+      if (count < LID_MIN_SPEECH_SAMPLES) return null;
+      return this.predictAt(speech, count, exact);
+    });
+  }
+
+  private predictAt(
+    pointer: number,
+    length: number,
+    exact: boolean,
+  ): { language: string; confidence: number } | null {
+    if (!this.lid || length < LID_MIN_SPEECH_SAMPLES) return null;
+    const count = this.lidLanguages.length;
+    if (count === 0) return null;
+    const exports = this.requireExports();
+    const probsBytes = count * 4;
+    const probs = exports.tinylid_alloc(probsBytes);
+    if (!probs) throw new Error('حافظه کافی برای تشخیص زبان وجود ندارد.');
+    try {
+      const samples = Math.min(length, LID_AUDIO_SAMPLES);
+      const status = exports.tinylid_predict(
+        this.lid,
+        pointer,
+        samples,
+        TINYASR_SAMPLE_RATE,
+        exact ? 1 : 0,
+        probs,
+      );
+      if (status !== 0) return null;
+      const values = new Float32Array(this.requireMemory().buffer, probs, count);
+      let best = 0;
+      for (let index = 1; index < values.length; index += 1) {
+        if (values[index] > values[best]) best = index;
+      }
+      return { language: this.lidLanguages[best] ?? '', confidence: values[best] };
+    } finally {
+      exports.tinylid_dealloc(probs, probsBytes);
+    }
+  }
+
+  private ensureLidScratch(samples: number): number {
+    const exports = this.requireExports();
+    const bytes = samples * 4;
+    if (this.lidScratch && this.lidScratchBytes >= bytes) return this.lidScratch;
+    if (this.lidScratch) {
+      exports.tinylid_dealloc(this.lidScratch, this.lidScratchBytes);
+      this.lidScratch = 0;
+      this.lidScratchBytes = 0;
+    }
+    const pointer = exports.tinylid_alloc(bytes);
+    if (!pointer) throw new Error('حافظه کافی برای تشخیص زبان وجود ندارد.');
+    this.lidScratch = pointer;
+    this.lidScratchBytes = bytes;
+    return pointer;
+  }
+
+  private putLidBytes(bytes: Uint8Array): [number, number] {
+    const exports = this.requireExports();
+    const pointer = exports.tinylid_alloc(bytes.length);
+    if (!pointer) throw new Error('حافظه کافی برای بارگذاری مدل تشخیص زبان وجود ندارد.');
+    this.memoryBytes().set(bytes, pointer);
+    return [pointer, bytes.length];
+  }
+
+  private deallocateLid(pointer: number, length: number): void {
+    if (!pointer) return;
+    this.requireExports().tinylid_dealloc(pointer, length);
+  }
+
+  private withLidPcm<T>(samples: Float32Array, callback: (pointer: number, length: number) => T): T {
+    const exports = this.requireExports();
+    const byteLength = samples.length * 4;
+    const pointer = exports.tinylid_alloc(byteLength);
+    if (!pointer) throw new Error('حافظه کافی برای پردازش صدا وجود ندارد.');
+    new Float32Array(this.requireMemory().buffer, pointer, samples.length).set(samples);
+    try {
+      return callback(pointer, samples.length);
+    } finally {
+      exports.tinylid_dealloc(pointer, byteLength);
+    }
+  }
+
   private parseEvents(pointer: number): TinyAsrEvent[] {
     if (!pointer) return [];
     let parsed: unknown;
@@ -543,11 +704,23 @@ class TinyAsrEngine {
 
 let engine: TinyAsrEngine | null = null;
 let engineInit: Promise<TinyAsrEngine> | null = null;
-let modelReady = false;
 let modelInit: Promise<void> | null = null;
+let modelInitAsset: TinyAsrModelAsset | null = null;
+let loadedModel: TinyAsrModelAsset | null = null;
+let lidReady = false;
 let vadData: ArrayBuffer | null = null;
 let paraData: ArrayBuffer | null = null;
 let sessionActive = false;
+let liveStarted = false;
+let liveAuto = false;
+let liveSessionLanguage = '';
+let liveLidAt = 0;
+let liveLastSwitchAt = 0;
+let liveLanguageCandidate = '';
+let liveLanguageStreak = 0;
+const liveRing = new Float32Array(LIVE_RING_SAMPLES);
+let liveRingWrite = 0;
+let liveRingFilled = 0;
 
 async function ensureEngine(): Promise<TinyAsrEngine> {
   if (engine) return engine;
@@ -585,14 +758,14 @@ async function ensureEngine(): Promise<TinyAsrEngine> {
   }
 }
 
-async function ensureModel(): Promise<void> {
-  if (modelReady) return;
-  if (modelInit) return modelInit;
+async function ensureModel(asset: TinyAsrModelAsset = TINYASR_FA_MODEL): Promise<void> {
+  if (loadedModel && loadedModel.file === asset.file) return;
+  if (modelInit && modelInitAsset?.file === asset.file) return modelInit;
 
-  modelInit = (async () => {
+  const init = (async () => {
     const current = await ensureEngine();
     let lastPostAt = 0;
-    const gz = await fetchAsset(`${TINYASR_MODEL_FILE}.gz`, {
+    const gz = await fetchAsset(asset.packed, {
       onNetworkStart: () => post({ type: 'status', message: 'در حال دانلود مدل تشخیص گفتار...' }),
       onProgress: (loaded, total) => {
         const now = performance.now();
@@ -604,18 +777,172 @@ async function ensureModel(): Promise<void> {
     post({ type: 'status', message: 'در حال بارگذاری مدل تشخیص گفتار...' });
     const modelData = await gunzip(gz);
     if (!vadData) throw new Error('داده‌های تشخیص سکوت در دسترس نیست.');
-    current.loadModel(modelData, vadData, paraData, TINYASR_MODEL_FILE);
-    vadData = null;
-    paraData = null;
-    modelReady = true;
+    current.loadModel(modelData, vadData, paraData, asset.file);
+    loadedModel = asset;
   })();
 
+  modelInit = init;
+  modelInitAsset = asset;
   try {
-    await modelInit;
+    await init;
   } catch (error) {
-    modelInit = null;
+    if (modelInit === init) {
+      modelInit = null;
+      modelInitAsset = null;
+    }
     throw error;
   }
+}
+
+async function ensureLid(): Promise<void> {
+  if (lidReady) return;
+  const current = await ensureEngine();
+  if (!vadData) {
+    vadData = await gunzip(await fetchAsset('silero_vad.onnx.gz'));
+  }
+  const lidData = await gunzip(await fetchAsset(TINYASR_LID_PACKED_FILE));
+  current.loadLid(lidData, vadData);
+  lidReady = true;
+}
+
+function languageBase(language: string): string {
+  return (language.split(/[-_]/)[0] ?? '').toLowerCase();
+}
+
+/** The identifier's verdict when it names a language we can recognize (Persian or English). */
+function autoLanguageCode(base: string): string {
+  return (TINYASR_AUTO_LANGUAGES as readonly string[]).includes(base) ? base : '';
+}
+
+function autoLanguage(detected: { language: string; confidence: number } | null): string {
+  if (!detected || detected.confidence < LID_MIN_CONFIDENCE) return '';
+  return autoLanguageCode(languageBase(detected.language));
+}
+
+async function transcribeAudio(audio: Float32Array, language: string): Promise<void> {
+  const current = engine;
+  if (!current) throw new Error('موتور تشخیص گفتار آماده نیست.');
+  post({ type: 'status', message: 'در حال تشخیص گفتار...' });
+  const totalSeconds = audio.length / TINYASR_SAMPLE_RATE;
+  const startedAt = performance.now();
+  const words: TinyAsrWord[] = [];
+  const lang = current.transcribeFile(
+    audio,
+    language,
+    (committed) => {
+      words.push(...committed);
+    },
+    (done) => post({ type: 'progress', done }),
+  );
+  const elapsedSeconds = (performance.now() - startedAt) / 1000;
+  post({
+    type: 'file-done',
+    text: wordsToText(words),
+    rtf: totalSeconds > 0 ? elapsedSeconds / totalSeconds : 0,
+    lang: lang || language,
+    words,
+  });
+}
+
+function pushLiveAudio(samples: Float32Array): void {
+  const capacity = liveRing.length;
+  let offset = 0;
+  while (offset < samples.length) {
+    const room = Math.min(capacity - liveRingWrite, samples.length - offset);
+    liveRing.set(samples.subarray(offset, offset + room), liveRingWrite);
+    liveRingWrite = (liveRingWrite + room) % capacity;
+    offset += room;
+  }
+  liveRingFilled = Math.min(capacity, liveRingFilled + samples.length);
+}
+
+/** The buffered audio in order, oldest first. */
+function liveRingAudio(): Float32Array {
+  const capacity = liveRing.length;
+  if (liveRingFilled < capacity) return liveRing.subarray(0, liveRingFilled);
+  if (liveRingWrite === 0) return liveRing;
+  const ordered = new Float32Array(capacity);
+  ordered.set(liveRing.subarray(liveRingWrite), 0);
+  ordered.set(liveRing.subarray(0, liveRingWrite), capacity - liveRingWrite);
+  return ordered;
+}
+
+function resetLiveDetection(): void {
+  sessionActive = false;
+  liveSessionLanguage = '';
+  liveLidAt = 0;
+  liveLastSwitchAt = 0;
+  liveLanguageCandidate = '';
+  liveLanguageStreak = 0;
+  liveRingWrite = 0;
+  liveRingFilled = 0;
+}
+
+/** Starts the session once the opening audio's language is settled, then replays that audio into it. */
+function startLiveAutoSession(): void {
+  const current = engine;
+  if (!current || !liveAuto || sessionActive) return;
+  const buffered = liveRingAudio();
+  if (buffered.length === 0) return;
+  const detected = current.detectLanguage(buffered);
+  const ready =
+    buffered.length >= LIVE_DECIDE_SAMPLES ||
+    (detected !== null && detected.confidence >= LID_MIN_CONFIDENCE);
+  if (!ready) return;
+  const known = detected ? autoLanguageCode(languageBase(detected.language)) : '';
+  const language = known || TINYASR_LANGUAGE;
+  current.startSession(language);
+  sessionActive = true;
+  liveSessionLanguage = language;
+  liveLastSwitchAt = performance.now();
+  post({ type: 'language', lang: language, confidence: detected?.confidence ?? 0 });
+  const events = current.pushAudio(buffered);
+  if (events.length > 0) post({ type: 'events', events });
+}
+
+/** Re-reads the language of the recent audio and restarts the session when it clearly changed. */
+function checkLiveLanguage(): void {
+  const current = engine;
+  if (!current || !liveAuto || !lidReady || !sessionActive) return;
+  const now = performance.now();
+  if (now - liveLidAt < LID_CHECK_INTERVAL_MS) return;
+  liveLidAt = now;
+  const buffered = liveRingAudio();
+  if (buffered.length < LID_MIN_SPEECH_SAMPLES) return;
+  const detected = current.detectLanguage(buffered);
+  const language = autoLanguage(detected);
+  if (!language || language === liveSessionLanguage) {
+    liveLanguageCandidate = '';
+    liveLanguageStreak = 0;
+    return;
+  }
+  if (now - liveLastSwitchAt < LIVE_SWITCH_MIN_INTERVAL_MS) return;
+  liveLanguageStreak = liveLanguageCandidate === language ? liveLanguageStreak + 1 : 1;
+  liveLanguageCandidate = language;
+  const confidence = detected?.confidence ?? 0;
+  if (liveLanguageStreak < LID_SWITCH_STREAK || confidence < LID_SWITCH_CONFIDENCE) return;
+  current.discardSession();
+  current.startSession(language);
+  sessionActive = true;
+  liveSessionLanguage = language;
+  liveLanguageCandidate = '';
+  liveLanguageStreak = 0;
+  liveLastSwitchAt = now;
+  post({ type: 'language', lang: language, confidence });
+}
+
+/** The last word on the language before the recording ends, so the saved transcript is labelled right. */
+function reportLiveLanguage(): void {
+  const current = engine;
+  if (!current || !liveAuto || !lidReady) return;
+  const buffered = liveRingAudio();
+  if (buffered.length < LID_MIN_SPEECH_SAMPLES) return;
+  const detected = current.detectLanguage(buffered);
+  const language = autoLanguage(detected);
+  if (!language || language === liveSessionLanguage) return;
+  if ((detected?.confidence ?? 0) < LID_SWITCH_CONFIDENCE) return;
+  liveSessionLanguage = language;
+  post({ type: 'language', lang: language, confidence: detected?.confidence ?? 0 });
 }
 
 async function handleRequest(request: TinyAsrWorkerRequest): Promise<void> {
@@ -623,52 +950,73 @@ async function handleRequest(request: TinyAsrWorkerRequest): Promise<void> {
     case 'file': {
       if (request.audio.length === 0) throw new Error('فایل صوتی خالی است.');
       const current = await ensureEngine();
-      await ensureModel();
-      post({ type: 'status', message: 'در حال تشخیص گفتار...' });
-
-      const totalSeconds = request.audio.length / TINYASR_SAMPLE_RATE;
-      const startedAt = performance.now();
-      const words: TinyAsrWord[] = [];
-      const lang = current.transcribeFile(
-        request.audio,
-        TINYASR_LANGUAGE,
-        (committed) => {
-          words.push(...committed);
-        },
-        (done) => post({ type: 'progress', done }),
-      );
-      const elapsedSeconds = (performance.now() - startedAt) / 1000;
-      const rtf = totalSeconds > 0 ? elapsedSeconds / totalSeconds : 0;
-      post({
-        type: 'file-done',
-        text: wordsToText(words),
-        rtf,
-        lang: lang || TINYASR_LANGUAGE,
-        words,
-      });
+      if (request.auto) {
+        await ensureModel(TINYASR_EN_FA_MODEL);
+        await ensureLid();
+        post({ type: 'status', message: 'در حال تشخیص زبان گفتار...' });
+        const head = request.audio.subarray(0, Math.min(request.audio.length, FILE_LID_SAMPLES));
+        const detected = current.detectLanguage(head, true);
+        const language = detected ? autoLanguageCode(languageBase(detected.language)) : '';
+        if (!language) {
+          post({
+            type: 'file-done',
+            text: '',
+            rtf: 0,
+            lang: detected?.language ?? '',
+            words: [],
+          });
+          return;
+        }
+        post({ type: 'language', lang: language, confidence: detected?.confidence ?? 0 });
+        await transcribeAudio(request.audio, language);
+        return;
+      }
+      await ensureModel(TINYASR_FA_MODEL);
+      await transcribeAudio(request.audio, TINYASR_LANGUAGE);
       return;
     }
     case 'live-start': {
       const current = await ensureEngine();
-      await ensureModel();
+      const auto = request.auto === true;
+      await ensureModel(auto ? TINYASR_EN_FA_MODEL : TINYASR_FA_MODEL);
+      liveStarted = true;
+      liveAuto = auto;
       current.discardSession();
-      current.startSession(TINYASR_LANGUAGE);
-      sessionActive = true;
+      resetLiveDetection();
+      if (auto) {
+        await ensureLid();
+      } else {
+        current.startSession(TINYASR_LANGUAGE);
+        sessionActive = true;
+      }
       post({ type: 'live-ready' });
       return;
     }
     case 'live-audio': {
-      if (!engine || !sessionActive) throw new Error('نشست ضبط فعال نیست.');
-      const events = engine.pushAudio(request.audio);
+      if (!engine || !liveStarted) throw new Error('نشست ضبط فعال نیست.');
+      const current = engine;
+      if (!sessionActive) {
+        pushLiveAudio(request.audio);
+        startLiveAutoSession();
+        return;
+      }
+      const events = current.pushAudio(request.audio);
       if (events.length > 0) post({ type: 'events', events });
+      if (liveAuto) {
+        pushLiveAudio(request.audio);
+        checkLiveLanguage();
+      }
       return;
     }
     case 'live-stop': {
+      liveStarted = false;
       if (engine && sessionActive) {
         sessionActive = false;
         const events = engine.finishSession();
         if (events.length > 0) post({ type: 'events', events });
       }
+      reportLiveLanguage();
+      resetLiveDetection();
       post({ type: 'live-stopped' });
       return;
     }

@@ -211,7 +211,7 @@ export const features: readonly Feature[] = [
     path: '/tinytranslate',
     name: 'tinytranslate',
     label: 'ترجمه متن',
-    description: 'ترجمه محلی متن و گفتار بین ۸۲ زبان؛ گفتار زنده فارسی و خواندن ترجمه به فارسی یا انگلیسی',
+    description: 'ترجمه محلی متن و گفتار بین ۸۲ زبان؛ بارگذاری فایل صوتی و گفتار زنده فارسی و خواندن ترجمه به فارسی یا انگلیسی',
     showInNav: false,
     showInHome: true,
     load: () => import('@/pages/TinyTranslatePage.vue'),

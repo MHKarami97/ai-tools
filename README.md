@@ -20,7 +20,7 @@
 - دیکته زنده با میکروفون: صحبت کنید و متن همان لحظه روی صفحه نوشته می‌شود؛ با توقف ضبط، متن نهایی قابل ویرایش و ذخیره در تاریخچه است.
 - نوار پیشرفت، نمایش وضعیت، امکان لغو عملیات و ذخیره/ادامه در تاریخچه.
 - مدل‌های TinyASR و Whisper فقط بار اول دانلود و در سیستم (Cache API) کش می‌شوند تا اجرای بعدی آفلاین باشد.
-- TinyASR فقط از زبان فارسی پشتیبانی می‌کند؛ کد و مدل‌های آن از پروژه `dkaraush/tinyasr` با مجوز GPL-3.0 هستند.
+- TinyASR برای تبدیل فایل‌های صوتی صفحهٔ «تبدیل ویس به متن» از مدل فارسی (`fa.tzf`) استفاده می‌کند؛ در گفتار زندهٔ TinyTranslate و در فایل صوتی بارگذاری‌شده در آن، مدل فارسی/انگلیسی (`en-fa.tzf`) با تشخیص خودکار زبان (`tinylid`) به کار می‌رود و برای دیگر زبان‌ها پیام پشتیبانی‌نشدن نشان داده می‌شود؛ کد و مدل‌های آن از پروژه `dkaraush/tinyasr` با مجوز GPL-3.0 هستند.
 
 ### جداکننده صدا (Voice Splitter)
 - جداسازی صدای خواننده از موسیقی با مدل htdemucs و کتابخانه `demucs-web` (روی `onnxruntime-web`).
@@ -33,7 +33,8 @@
 ### ترجمه متن
 - ترجمه محلی و سبک متن بین ۸۲ زبان با مدل TinyTranslate (Apache-2.0)؛ پیش‌فرض انگلیسی به فارسی با امکان تغییر زبان مبدأ و مقصد.
 - پشتیبانی از لحن، جنسیت گوینده و مخاطب و گونهٔ زبان مقصد؛ نمایش زندهٔ ترجمه در حین تولید و ذخیره در تاریخچه.
-- حالت گفتار زنده (ترکیبی با TinyASR): صحبت فارسی به‌صورت زنده به متن تبدیل و به زبان مقصد انتخاب‌شده ترجمه می‌شود.
+- حالت گفتار زنده (ترکیبی با TinyASR): صحبت فارسی یا انگلیسی به‌صورت خودکار تشخیص داده و زنده به متن تبدیل و به زبان مقصد انتخاب‌شده ترجمه می‌شود.
+- بارگذاری فایل صوتی (MP3 و مانند آن) در تب ترجمهٔ متن: گفتار فارسی یا انگلیسی فایل خودکار تشخیص و به متن تبدیل می‌شود، زبان مبدأ از روی همان گفتار تعیین می‌شود و سپس ترجمه به زبان مقصد انجام می‌گیرد.
 - خواندن ترجمه به گفتار: ترجمهٔ نهایی فقط برای زبان‌های فارسی و انگلیسی با مدل Tiny Ava (CC-BY-4.0) به گفتار تبدیل و در همان صفحه پخش یا دانلود می‌شود.
 - فایل‌های مدل هر جفت زبان به‌صورت جداگانه (حدود ۴۵ مگابایت برای جفت اول و کمتر برای زبان‌های بعدی) روی دستگاه کش می‌شوند.
 
@@ -102,7 +103,7 @@ npm run build
 | تبدیل ویس به متن | Whisper Large v3 Turbo Persian (ONNX: q4f16/q4/q8) | `mehrshadjavid/whisper-large-v3-turbo-persian-ONNX` در Hugging Face | Cache API سیستم (transformers.js) |
 | تشخیص متن فارسی از PDF و تصویر | Khatkhan v1.0: تشخیص‌دهندهٔ خط PP-OCRv6 small، خوانندهٔ PP-OCRv5 mobile (فارسی)، خوانندهٔ عدد و ناستعلیق، فهرست واژگان (مجموع حدود ۲۰ مگابایت) | `RezaRoustaei/khatkhan` در Hugging Face (مجوز Apache-2.0) | IndexedDB |
 | ترجمه متن TinyTranslate | TinyTranslate: هستهٔ ۲۵ مگابایتی + بستهٔ واژگان، ورودی و خروجی هر زبان (حدود ۲۰ مگابایت برای هر جفت زبان) + موتور WASM چندنخی | `public/tinytranslate` و بسته‌های `dkaraush/tinytranslate` (مجوز Apache-2.0) | Cache API سیستم (`tinytranslate-assets-v1`) |
-| تبدیل ویس به متن | TinyASR فارسی (`fa.tzf.gz` حدود ۳۶ مگابایت، به‌صورت دو بخش `fa.tzf.gz.part1` و `fa.tzf.gz.part2` هر کدام زیر ۲۵ مگابایت) + Silero VAD + tinypar | `public/tinyasr` (برگرفته از `dkaraush/tinyasr`، مجوز GPL-3.0) | Cache API سیستم (`tinyasr-assets-v1`) |
+| تبدیل ویس به متن و گفتار زنده | TinyASR فارسی (`fa.tzf.gz` حدود ۳۶ مگابایت) برای فایل‌های صفحهٔ «تبدیل ویس به متن»، مدل فارسی/انگلیسی (`en-fa.tzf.gz` حدود ۳۱ مگابایت) برای گفتار زندهٔ TinyTranslate و فایل صوتی بارگذاری‌شده در آن، و مدل تشخیص زبان (`tinylid.bin.gz` حدود ۴ مگابایت) برای تشخیص خودکار زبان؛ همه به‌صورت بخش‌های زیر ۲۵ مگابایت + Silero VAD + tinypar | `public/tinyasr` (برگرفته از `dkaraush/tinyasr`، مجوز GPL-3.0) | Cache API سیستم (`tinyasr-assets-v1`) |
 
 - برای نمایش نوار پیشرفت و زمان تقریبی دانلود، حجم فایل‌های TTS در `modelRegistry.ts` تخمینی است و باید با حجم واقعی فایل‌ها هماهنگ شود.
 - پاک‌کردن کش از صفحه مربوط به هر ابزار یا از تنظیمات سیستم ممکن است.
@@ -122,6 +123,6 @@ npm run build
 ## منابع
 - پروژه اولیه Voice Splitter: [MHKarami97/Voice-Splitter](https://github.com/MHKarami97/Voice-Splitter)
 - `demucs-web` و `onnxruntime-web` برای اجرای مدل‌ها در سیستم
-- [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) برای تشخیص سبک گفتار فارسی (مجوز GPL-3.0؛ فایل مجوز در `public/tinyasr/LICENSE`)
+- [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) برای تشخیص سبک گفتار فارسی/انگلیسی و تشخیص زبان (مجوز GPL-3.0؛ فایل مجوز در `public/tinyasr/LICENSE`)
 - [RezaRoustaei/khatkhan](https://github.com/RezaRoustaei/khatkhan) برای تشخیص متن چاپی فارسی (مجوز Apache-2.0؛ فایل مجوز در `src/lib/ocr/khatkhan/LICENSE`)
 - [dkaraush/tinytranslate](https://github.com/dkaraush/tinytranslate) برای ترجمهٔ سبک چندزبانه (مجوز Apache-2.0؛ فایل مجوز در `public/tinytranslate/LICENSE`)
