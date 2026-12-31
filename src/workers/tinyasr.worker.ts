@@ -800,7 +800,12 @@ async function ensureLid(): Promise<void> {
   if (!vadData) {
     vadData = await gunzip(await fetchAsset('silero_vad.onnx.gz'));
   }
-  const lidData = await gunzip(await fetchAsset(TINYASR_LID_PACKED_FILE));
+  const lidData = await gunzip(
+    await fetchAsset(TINYASR_LID_PACKED_FILE, {
+      onNetworkStart: () => post({ type: 'status', message: 'در حال دانلود مدل تشخیص زبان گفتار...' }),
+    }),
+  );
+  post({ type: 'status', message: 'در حال آماده‌سازی تشخیص زبان گفتار...' });
   current.loadLid(lidData, vadData);
   lidReady = true;
 }

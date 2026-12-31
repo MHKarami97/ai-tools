@@ -360,8 +360,17 @@ function resetLiveTranscript(): void {
 }
 
 function applyLiveAsrProgress(progress: TinyAsrProgress): void {
-  if (progress.kind === 'status') liveStatus.value = progress.message
-  else if (progress.kind === 'model') liveStatus.value = 'در حال آماده‌سازی مدل تبدیل گفتار به متن...'
+  if (progress.kind === 'status') {
+    liveStatus.value = progress.message
+    downloadInfo.value = null
+  } else if (progress.kind === 'model') {
+    liveStatus.value = 'در حال آماده‌سازی مدل تبدیل گفتار به متن...'
+    downloadInfo.value = {
+      label: 'مدل تشخیص گفتار',
+      loaded: progress.loaded,
+      total: progress.total,
+    }
+  }
 }
 
 tinyLiveClient.onProgress = (progress) => {
