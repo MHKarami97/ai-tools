@@ -75,14 +75,14 @@ const quickLinks = [
         </p>
 
         <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <RouterLink to="/tts" class="btn btn-primary w-full sm:w-auto">
-            شروع تبدیل متن به گفتار
+          <RouterLink to="/tinytranslate" class="btn btn-primary w-full sm:w-auto">
+            شروع ترجمه متن و گفتار
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" :d="arrowPath" />
             </svg>
           </RouterLink>
-          <RouterLink to="/stt" class="btn btn-secondary w-full sm:w-auto">
-            تبدیل ویس به متن
+          <RouterLink to="/splitter" class="btn btn-secondary w-full sm:w-auto">
+            جداسازی صدای خواننده
           </RouterLink>
         </div>
 
