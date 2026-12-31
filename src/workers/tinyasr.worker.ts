@@ -27,6 +27,10 @@ const scope = self as unknown as WorkerScope;
 const ASSET_BASE = `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}tinyasr/`;
 const BEAM = 1;
 const FILE_CHUNK_SAMPLES = 80000;
+/** A download that delivers nothing for this long is treated as broken instead of hanging forever. */
+const STALL_TIMEOUT_MS = 90_000;
+/** The model stays in memory even if writing it to the cache takes too long. */
+const CACHE_WRITE_TIMEOUT_MS = 30_000;
 /** Audio kept for live language checks; older samples fall out of the ring. */
 const LIVE_RING_SAMPLES = TINYASR_SAMPLE_RATE * 12;
 /** Audio buffered before the session starts, so its language is known and the opening words are kept. */
@@ -79,6 +83,20 @@ function getCache(): Promise<Cache | null> {
   return cachePromise;
 }
 
+async function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error(message)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+}
+
 function concatChunks(chunks: readonly Uint8Array[], total: number): ArrayBuffer {
   const merged = new Uint8Array(total);
   let offset = 0;
@@ -124,13 +142,33 @@ async function fetchAsset(file: string, options: FetchAssetOptions = {}): Promis
   for (let index = 0; index < parts.length; index += 1) {
     const part = parts[index];
     const isSplit = parts.length > 1;
+    const controller = new AbortController();
+    let stallTimer: ReturnType<typeof setTimeout> | null = null;
+    const armStall = (): void => {
+      if (stallTimer !== null) clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => controller.abort(), STALL_TIMEOUT_MS);
+    };
+    const disarmStall = (): void => {
+      if (stallTimer !== null) {
+        clearTimeout(stallTimer);
+        stallTimer = null;
+      }
+    };
+    const stalledError = (): Error =>
+      new Error(`دریافت فایل ${part.file} متوقف شد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.`);
+
     let response: Response;
     try {
-      response = await fetch(assetUrl(part.file));
+      armStall();
+      response = await fetch(assetUrl(part.file), { signal: controller.signal });
     } catch {
-      throw new Error(`دریافت فایل ${part.file} ناموفق بود. اتصال اینترنت را بررسی کنید.`);
+      disarmStall();
+      throw controller.signal.aborted
+        ? stalledError()
+        : new Error(`دریافت فایل ${part.file} ناموفق بود. اتصال اینترنت را بررسی کنید.`);
     }
     if (!response.ok) {
+      disarmStall();
       throw new Error(`دریافت فایل ${part.file} ناموفق بود (کد ${response.status}).`);
     }
 
@@ -148,19 +186,29 @@ async function fetchAsset(file: string, options: FetchAssetOptions = {}): Promis
       collected.push(chunk);
       partLoaded += chunk.length;
       observedTotal += chunk.length;
+      armStall();
       options.onProgress?.(previousPartsLoaded + partLoaded, total || observedTotal);
     };
 
     options.onProgress?.(previousPartsLoaded, total || observedTotal);
-    if (!response.body) {
-      push(new Uint8Array(await response.arrayBuffer()));
-    } else {
-      const reader = response.body.getReader();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) push(value);
+    try {
+      armStall();
+      if (!response.body) {
+        push(new Uint8Array(await response.arrayBuffer()));
+      } else {
+        const reader = response.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) push(value);
+        }
       }
+    } catch {
+      throw controller.signal.aborted
+        ? stalledError()
+        : new Error(`دریافت فایل ${part.file} نیمه‌کاره ماند. اتصال اینترنت را بررسی کنید.`);
+    } finally {
+      disarmStall();
     }
     previousPartsLoaded += partLoaded;
   }
@@ -169,7 +217,11 @@ async function fetchAsset(file: string, options: FetchAssetOptions = {}): Promis
   if (cache) {
     try {
       const headers: HeadersInit = { 'Content-Type': 'application/octet-stream' };
-      await cache.put(cacheKey, new Response(buffer.slice(0), { headers }));
+      await withTimeout(
+        cache.put(cacheKey, new Response(buffer.slice(0), { headers })),
+        CACHE_WRITE_TIMEOUT_MS,
+        'cache write timed out',
+      );
     } catch (error) {
       console.warn('TinyASR cache write failed', error);
     }
